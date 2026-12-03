@@ -35,7 +35,7 @@ label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:#786b
 h1,h2,h3,p{margin-top:0}
 .page{min-height:100vh;background:var(--page);padding:24px 14px 48px}
 
-/* Màn hình lưu ý nên đọc - đồng bộ bảng màu & font chữ */
+/* Màn hình lưu ý nên đọc - nền khung ảnh đã chọn, xóa khung bao chữ, trang trí pixel */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -48,24 +48,53 @@ h1,h2,h3,p{margin-top:0}
   overflow-y:auto;
 }
 .welcome-card{
-  background:var(--paper);
-  border:2px solid var(--pinkLine);
-  outline:1px solid var(--line);
-  outline-offset:-6px;
+  position:relative;
   max-width:440px;
   width:100%;
   padding:26px 24px 22px;
   text-align:center;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(255,253,248,.84),rgba(255,253,248,.88)),
+    url('https://i.pinimg.com/736x/14/6d/bf/146dbf2109ced5fc281b140aff0d21f2.jpg');
+  background-size:cover;
+  background-position:center;
+  border:3px solid var(--pinkLine);
+  border-radius:0;
 }
+.welcome-card::before,
+.welcome-card::after{
+  content:'✦';
+  position:absolute;
+  font-size:14px;
+  color:#8c626e;
+  line-height:1;
+  pointer-events:none;
+}
+.welcome-card::before{top:8px;left:10px}
+.welcome-card::after{bottom:8px;right:10px}
+.pixel-bar{
+  display:flex;
+  justify-content:center;
+  gap:5px;
+  margin-bottom:10px;
+}
+.pixel-bar span{
+  width:7px;
+  height:7px;
+  background:#c7a6b1;
+  display:inline-block;
+}
+.pixel-bar span:nth-child(2){background:#a8bec9}
+.pixel-bar span:nth-child(3){background:#d4c48a}
 .welcome-gif{
-  width:136px;
-  height:136px;
+  width:128px;
+  height:128px;
   object-fit:cover;
   border:2px solid var(--pinkLine);
-  background:var(--pink);
-  padding:3px;
-  margin:0 auto 14px;
+  margin:0 auto 12px;
   display:block;
+  image-rendering:pixelated;
 }
 .welcome-title{
   font-family:'Playfair Display','Fz Deska Magosta',Georgia,serif;
@@ -81,11 +110,9 @@ h1,h2,h3,p{margin-top:0}
   font-size:13px;
   line-height:1.75;
   color:var(--ink);
-  background:#fcf8f5;
-  border:1px solid #eadce0;
-  padding:14px 15px;
-  text-align:justify;
+  text-align:left;
   margin-bottom:18px;
+  padding:0 2px;
 }
 .welcome-text p{margin:0 0 8px}
 .welcome-text p:last-child{margin-bottom:0}
@@ -103,6 +130,7 @@ h1,h2,h3,p{margin-top:0}
   width:100%;
   height:auto;
   display:block;
+  image-rendering:pixelated;
   transition:transform .14s ease;
 }
 .btn-img-confirm:hover img{transform:scale(1.03)}
@@ -214,17 +242,18 @@ td .sub{font-size:11px;color:#827a82;margin-top:4px;line-height:1.5}
 .order-chip{font-size:12px!important;padding:6px 10px!important;background:#faf7e8!important;border:1px solid var(--yellowLine)!important;color:#8a7a3a!important}
 .order-chip.active{background:#f3e9b8!important;font-weight:700!important}
 @media(max-width:860px){.role-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.welcome-card{padding:20px 16px 18px}.welcome-title{font-size:22px}.welcome-text{font-size:12.5px;padding:12px}.home-shell{margin:10px auto;padding:18px}.role-card{min-height:220px;padding:18px}.role-card img{width:84px;height:84px}.topbar-inner{flex-direction:column;align-items:flex-start}.top-actions{width:100%}.top-actions button{flex:1}.form-grid,.modal-grid{grid-template-columns:1fr}.field-full,.modal-grid .full{grid-column:auto}.toolbar{flex-direction:column;align-items:stretch}.toolbar-left{width:100%}}
+@media(max-width:560px){.welcome-card{padding:20px 16px 18px}.welcome-title{font-size:22px}.welcome-text{font-size:12.5px}.home-shell{margin:10px auto;padding:18px}.role-card{min-height:220px;padding:18px}.role-card img{width:84px;height:84px}.topbar-inner{flex-direction:column;align-items:flex-start}.top-actions{width:100%}.top-actions button{flex:1}.form-grid,.modal-grid{grid-template-columns:1fr}.field-full,.modal-grid .full{grid-column:auto}.toolbar{flex-direction:column;align-items:stretch}.toolbar-left{width:100%}}
 </style>
 </head>
 <body>
 <div id="welcomeScreen">
   <div class="welcome-card">
+    <div class="pixel-bar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     <img class="welcome-gif" src="https://i.pinimg.com/originals/5b/1e/6d/5b1e6d4e9506f1e6919460c7804cf101.gif" alt="welcome">
     <div class="welcome-title">lưu ý nên đọc</div>
     <div class="welcome-text">
-      <p>web mình lập ra để khách hàng tiện theo dõi đơn hàng những lúc mình không tiện rep và để dễ thống kê hàng ạ.</p>
-      <p>Trước khi giao dịch mọi người hãy đọc rules mình ghim đầu trang kèm check legit.</p>
+      <p>Web mình lập ra để khách hàng tiện theo dõi đơn hàng những lúc mình không tiện rep và để dễ thống kê hàng ạ.</p>
+      <p>Trước khi giao dịch, mọi người hãy đọc rules mình ghim đầu trang kèm check legit.</p>
       <p>Web chỉ được lập ra để tiện theo dõi, còn nhiều sai sót, nếu có lỗi gì mọi người ib mình ạ.</p>
     </div>
     <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Đã đọc">
@@ -613,6 +642,7 @@ async function submitTrackLogin(event){
         found=await window.firebaseCloud.getPublicOrdersByNameAndPhone4(name,phone4);
       }
     }catch(e){
+      console.warn('Track query fallback:',e);
       found=orders.filter(o=>normalizeName(o.customerName)===normalizeName(name)&&last4Phone(o.customerPhone)===phone4);
     }
     if(found.length===0){
@@ -633,7 +663,7 @@ async function submitTrackLogin(event){
     }
   }catch(e){
     console.error(e);
-    error.textContent='Có lỗi xảy ra. Thử lại sau.';
+    error.textContent='Có lỗi xảy ra: '+getFriendlyFirebaseError(e);
     error.classList.remove('hidden');
   }finally{
     button.disabled=false;
@@ -716,7 +746,7 @@ function getFriendlyFirebaseError(error){
   if(code==='auth/too-many-requests')return'Có quá nhiều lần thử. Thử lại sau.';
   if(code==='auth/unauthorized-domain')return'Chưa thêm domain vào Authorized domains.';
   if(code==='auth/network-request-failed')return'Không kết nối được mạng.';
-  if(code==='permission-denied'||message.toLowerCase().includes('insufficient permissions'))return'Firebase từ chối quyền. Kiểm tra Firestore Rules.';
+  if(code==='permission-denied'||message.toLowerCase().includes('insufficient permissions')||message.toLowerCase().includes('missing or insufficient permissions'))return'Firebase từ chối quyền. Kiểm tra Firestore Rules và bật Authentication Email/Password.';
   return message||'Có lỗi xảy ra.';
 }
 
@@ -1069,7 +1099,6 @@ function normalizeOrder(raw,id){
   };
 }
 
-// Dữ liệu tra cứu công khai tối giản (ẩn SĐT đầy đủ, địa chỉ, bill CK, link FB)
 function toPublicTrackingPayload(order){
   return{
     id:order.id,
@@ -1116,7 +1145,6 @@ async function migrateLocalOrders(){
   return pending.length;
 }
 
-// Đồng bộ các đơn cũ chưa có bản ghi public_tracking khi Admin đăng nhập
 async function syncMissingPublicTracking(orderList){
   try{
     const pubSnap=await getDocs(collection(db,'public_tracking'));
@@ -1225,37 +1253,21 @@ async function getPublicOrderByCode(code){
   if(!upper)return null;
   const qPub=query(collection(db,'public_tracking'),where('code','==',upper));
   const snap=await getDocs(qPub);
-  if(!snap.empty){
-    const d=snap.docs[0];
-    return{id:d.id,...d.data()};
-  }
-  // Fallback cho dữ liệu cũ nếu admin chưa mở lại để đồng bộ
-  const qOld=query(collection(db,'orders'),where('code','==',upper));
-  const oldSnap=await getDocs(qOld);
-  if(oldSnap.empty)return null;
-  const d=oldSnap.docs[0];
-  return toPublicTrackingPayload(normalizeOrder(d.data(),d.id));
+  if(snap.empty)return null;
+  const d=snap.docs[0];
+  return{id:d.id,...d.data()};
 }
 
+// Chỉ dùng 1 điều kiện where('phoneLast4','==',...) để tránh lỗi thiếu Composite Index trên Firestore
 async function getPublicOrdersByNameAndPhone4(name,phone4){
   const normalizedTarget=normName(name);
   const targetPhone4=String(phone4||'').trim();
   if(!normalizedTarget||targetPhone4.length!==4)return[];
-  const qPub=query(
-    collection(db,'public_tracking'),
-    where('customerNameNormalized','==',normalizedTarget),
-    where('phoneLast4','==',targetPhone4)
-  );
+  const qPub=query(collection(db,'public_tracking'),where('phoneLast4','==',targetPhone4));
   const snap=await getDocs(qPub);
-  if(!snap.empty){
-    return snap.docs.map(d=>({id:d.id,...d.data()}));
-  }
-  // Fallback cho dữ liệu cũ
-  const qOld=query(collection(db,'orders'),where('customerName','==',String(name||'').trim()));
-  const oldSnap=await getDocs(qOld);
-  return oldSnap.docs
-    .map(d=>toPublicTrackingPayload(normalizeOrder(d.data(),d.id)))
-    .filter(o=>o.customerNameNormalized===normalizedTarget&&o.phoneLast4===targetPhone4);
+  return snap.docs
+    .map(d=>({id:d.id,...d.data()}))
+    .filter(o=>(o.customerNameNormalized||normName(o.customerName))===normalizedTarget);
 }
 
 async function changePassword(current,newPass){
@@ -1286,5 +1298,6 @@ if(window.resolveFirebaseCloud)window.resolveFirebaseCloud();
 </script>
 </body>
 </html>
+
  
     
