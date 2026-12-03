@@ -1,3 +1,15 @@
+<style>
+/* Thu gọn nhẹ bảng quản trị để dễ quan sát */
+th, td { padding: 9px 9px; font-size: 12px; }
+th { font-size: 10.5px; }
+td .sub { font-size: 10.5px; margin-top: 2px; line-height: 1.35; }
+td .created-time { font-size: 10px; padding: 1px 5px; margin-top: 2px; }
+.milestone-checks { gap: 4px; min-width: 210px; }
+.milestone-pill { font-size: 10.5px; padding: 3px 6px; gap: 4px; }
+.inline-input { padding: 5px 7px !important; font-size: 11.5px !important; min-width: 110px; }
+.save-route-btn { padding: 5px 9px !important; font-size: 11px !important; }
+</style>
+
 <script>
 window.firebaseCloudReady=new Promise(r=>{window.resolveFirebaseCloud=r});
 let settings=JSON.parse(localStorage.getItem('shop_settings')||'null')||{rate:3500,shippingRate:25000};
@@ -7,7 +19,6 @@ let noticeCollapsed=false;
 let noticeDragged=false;
 let activeAdminSection='stats';
 let orders=[];
-try{const c=JSON.parse(localStorage.getItem('shop_orders')||'[]');orders=Array.isArray(c)?c:[]}catch(e){orders=[]}
 const TRACKING_STATUSES=['Đang vận chuyển tới kho Trung','Đã tới kho Trung','Đang chuyển tới kho Việt Nam','Tới kho VN','Đang vận chuyển tới nhà seller','Đang cbi phát hàng'];
 let trackUnlocked=sessionStorage.getItem('track_unlocked')==='1';
 let currentTrackUser=null;
@@ -41,15 +52,27 @@ function toTitleCase(s){return String(s||'').trim().toLowerCase().split(/\s+/).f
 function normalizeName(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function last4Phone(p){return String(p||'').replace(/\D/g,'').slice(-4)}
 
+/* Khử trùng theo mã đơn (code) hoặc id để không bao giờ hiện 2 dòng giống nhau */
+function dedupeOrdersList(list){
+  const map=new Map();
+  (Array.isArray(list)?list:[]).forEach(item=>{
+    if(!item)return;
+    const codeKey=String(item.code||'').trim().toUpperCase();
+    const key=codeKey||String(item.id||'');
+    if(!key)return;
+    const prev=map.get(key);
+    if(!prev||(Number(item.createdAt)||0)>=(Number(prev.createdAt)||0)){
+      map.set(key,{...(prev||{}),...item,code:codeKey||item.code});
+    }
+  });
+  const arr=Array.from(map.values());
+  arr.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.id||'').localeCompare(String(a.id||'')));
+  return arr;
+}
+
 function upsertLocalOrder(savedOrder){
   if(!savedOrder)return;
-  const idx=orders.findIndex(o=>(savedOrder.id&&o.id===savedOrder.id)||(savedOrder.code&&String(o.code||'').toUpperCase()===String(savedOrder.code||'').toUpperCase()));
-  if(idx>=0){
-    orders[idx]={...orders[idx],...savedOrder};
-  }else{
-    orders.unshift(savedOrder);
-  }
-  orders.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.id||'').localeCompare(String(a.id||'')));
+  orders=dedupeOrdersList([...orders,savedOrder]);
   localStorage.setItem('shop_orders',JSON.stringify(orders));
   filterOrders();
   updateDashboard();
@@ -271,8 +294,8 @@ async function refreshCurrentTrackUserOrders(){
     await waitForFirebase();
     if(window.firebaseCloud&&window.firebaseCloud.getPublicOrdersByNameAndPhone4){
       const latest=await window.firebaseCloud.getPublicOrdersByNameAndPhone4(currentTrackUser.name,currentTrackUser.phone4);
-      if(Array.isArray(latest)&&latest.length>0){
-        currentUserMatchedOrders=latest;
+      if(Array.isArray(latest)){
+        currentUserMatchedOrders=dedupeOrdersList(latest);
       }
     }
   }catch(e){
@@ -347,6 +370,7 @@ async function submitTrackLogin(event){
     if(window.firebaseCloud&&window.firebaseCloud.getPublicOrdersByNameAndPhone4){
       found=await window.firebaseCloud.getPublicOrdersByNameAndPhone4(name,phone4);
     }
+    found=dedupeOrdersList(found);
     if(found.length===0){
       error.textContent='Không tìm thấy đơn khớp 4 số cuối SĐT + tên nhận hàng.';
       error.classList.remove('hidden');
@@ -573,7 +597,7 @@ function switchAdminSection(section){
 }
 
 function receiveCloudOrders(remote){
-  orders=Array.isArray(remote)?remote:[];
+  orders=dedupeOrdersList(remote);
   localStorage.setItem('shop_orders',JSON.stringify(orders));
   filterOrders();
   updateDashboard();
@@ -629,7 +653,7 @@ function renderAdminRouteTable(list=orders){
       <td><select class="inline-input" id="routeSelect_${escapeHTML(order.id)}" onchange="onRouteSelectChange('${escapeJS(order.id)}',this.value)">${selectOptions}</select></td>
       <td><input class="inline-input" id="mvdInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumber||'')}" placeholder="Nhập mã vận đơn..."></td>
       <td>
-        <input class="inline-input" style="margin-bottom:5px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(order.warehouse||'')}" placeholder="Kho...">
+        <input class="inline-input" style="margin-bottom:4px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(order.warehouse||'')}" placeholder="Kho...">
         <input class="inline-input" type="number" id="ckInput_${escapeHTML(order.id)}" value="${Number(order.transferredAmount)||0}" placeholder="Đã CK (đ)">
       </td>
       <td><button type="button" class="save-route-btn" id="saveRouteBtn_${escapeJS(order.id)}" onclick="saveOrderRouteAndMVD('${escapeJS(order.id)}')"><i class="fa-solid fa-check"></i> Lưu</button></td>
@@ -937,46 +961,9 @@ onSnapshot(doc(db,'settings','announcement'),snap=>{
   }
 },err=>console.warn('Announcement listener:',err.code));
 
-async function migrateLocalOrdersOnce(){
-  const flagKey='shop_local_migrated_v1';
-  if(localStorage.getItem(flagKey)==='1')return 0;
-  try{
-    let oldOrders=[];
-    try{const p=JSON.parse(localStorage.getItem('shop_orders')||'[]');if(Array.isArray(p))oldOrders=p}catch(e){}
-    localStorage.setItem(flagKey,'1');
-    if(!oldOrders.length)return 0;
-    const existing=await getDocs(collection(db,'orders'));
-    const seenCodes=new Set(existing.docs.map(d=>String(d.data().code||'').trim().toUpperCase()).filter(Boolean));
-    const seenIds=new Set(existing.docs.map(d=>d.id));
-    const pending=[];
-    for(const item of oldOrders){
-      const id=String(item.id||newDocId());
-      const norm=normalizeOrder(item,id);
-      if(seenIds.has(id)||(norm.code&&seenCodes.has(norm.code)))continue;
-      seenIds.add(id);
-      if(norm.code)seenCodes.add(norm.code);
-      pending.push({id:norm.id,data:norm});
-    }
-    for(let i=0;i<pending.length;i+=200){
-      const batch=writeBatch(db);
-      pending.slice(i,i+200).forEach(item=>{
-        batch.set(doc(db,'orders',item.id),item.data);
-        batch.set(doc(db,'public_tracking',item.id),toPublicTrackingPayload(item.data));
-      });
-      await batch.commit();
-    }
-    return pending.length;
-  }catch(e){
-    console.warn('migrateLocalOrdersOnce:',e);
-    return 0;
-  }
-}
-
 async function startLiveSync(){
   if(stopOrdersListener)stopOrdersListener();
   if(stopSettingsListener)stopSettingsListener();
-
-  await migrateLocalOrdersOnce();
 
   const settingsRef=doc(db,'settings','main');
   try{
@@ -990,6 +977,7 @@ async function startLiveSync(){
     console.warn('Init settings:',e);
   }
 
+  /* Chỉ đọc nguồn chuẩn từ Firestore orders, không đẩy ngược localStorage cũ khi đăng nhập lại */
   stopOrdersListener=onSnapshot(collection(db,'orders'),snapshot=>{
     const list=snapshot.docs.map(item=>normalizeOrder(item.data(),item.id));
     list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||b.id.localeCompare(a.id));
@@ -1031,13 +1019,23 @@ async function createOrder(order){
 }
 
 async function saveOrder(order){
-  const id=String(order.id||'').trim()||newDocId();
-  const payload=normalizeOrder({...order,createdAt:Number(order.createdAt)||Date.now()},id);
+  const codeUpper=String(order.code||'').trim().toUpperCase();
+  let docId=String(order.id||'').trim();
+  /* Nếu đã có đơn cùng mã code trên Firestore thì cập nhật đúng doc đó, không tạo thêm bản trùng */
+  if(codeUpper){
+    const qExisting=query(collection(db,'orders'),where('code','==',codeUpper));
+    const snapExisting=await getDocs(qExisting);
+    if(!snapExisting.empty){
+      docId=snapExisting.docs[0].id;
+    }
+  }
+  if(!docId)docId=newDocId();
+  const payload=normalizeOrder({...order,code:codeUpper,createdAt:Number(order.createdAt)||Date.now()},docId);
   const batch=writeBatch(db);
-  batch.set(doc(db,'orders',id),payload);
-  batch.set(doc(db,'public_tracking',id),toPublicTrackingPayload(payload));
+  batch.set(doc(db,'orders',docId),payload);
+  batch.set(doc(db,'public_tracking',docId),toPublicTrackingPayload(payload));
   await batch.commit();
-  return id;
+  return docId;
 }
 
 async function removeOrder(id){
@@ -1109,5 +1107,3 @@ window.firebaseCloud={
 };
 if(window.resolveFirebaseCloud)window.resolveFirebaseCloud();
 </script>
- 
-    
