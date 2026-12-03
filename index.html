@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --page:#f8f4ea;
@@ -35,7 +35,7 @@ label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:#786b
 h1,h2,h3,p{margin-top:0}
 .page{min-height:100vh;background:var(--page);padding:24px 14px 48px}
 
-/* Màn hình lưu ý nên đọc - nền khung ảnh đã chọn, xóa khung bao chữ, trang trí pixel */
+/* Màn hình lưu ý: giữ nguyên form dáng khung ảnh gốc, không vẽ khung chữ nhật ngoài, không GIF, font Việt hóa chuẩn */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -44,75 +44,50 @@ h1,h2,h3,p{margin-top:0}
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:16px;
+  padding:12px;
   overflow-y:auto;
 }
-.welcome-card{
+.welcome-frame-wrap{
   position:relative;
-  max-width:440px;
-  width:100%;
-  padding:26px 24px 22px;
-  text-align:center;
-  background-color:var(--paper);
-  background-image:
-    linear-gradient(rgba(255,253,248,.84),rgba(255,253,248,.88)),
-    url('https://i.pinimg.com/736x/14/6d/bf/146dbf2109ced5fc281b140aff0d21f2.jpg');
-  background-size:cover;
-  background-position:center;
-  border:3px solid var(--pinkLine);
-  border-radius:0;
+  width:min(540px, 96vw);
+  margin:auto;
+  display:block;
 }
-.welcome-card::before,
-.welcome-card::after{
-  content:'✦';
-  position:absolute;
-  font-size:14px;
-  color:#8c626e;
-  line-height:1;
+.welcome-frame-bg{
+  width:100%;
+  height:auto;
+  display:block;
+  user-select:none;
   pointer-events:none;
 }
-.welcome-card::before{top:8px;left:10px}
-.welcome-card::after{bottom:8px;right:10px}
-.pixel-bar{
+.welcome-overlay{
+  position:absolute;
+  inset:0;
   display:flex;
+  flex-direction:column;
+  align-items:center;
   justify-content:center;
-  gap:5px;
-  margin-bottom:10px;
-}
-.pixel-bar span{
-  width:7px;
-  height:7px;
-  background:#c7a6b1;
-  display:inline-block;
-}
-.pixel-bar span:nth-child(2){background:#a8bec9}
-.pixel-bar span:nth-child(3){background:#d4c48a}
-.welcome-gif{
-  width:128px;
-  height:128px;
-  object-fit:cover;
-  border:2px solid var(--pinkLine);
-  margin:0 auto 12px;
-  display:block;
-  image-rendering:pixelated;
+  padding:15% 15% 13%;
+  text-align:center;
 }
 .welcome-title{
-  font-family:'Playfair Display','Fz Deska Magosta',Georgia,serif;
-  font-size:25px;
+  font-family:'Lora',serif;
+  font-size:clamp(20px, 4.4vw, 28px);
   font-weight:700;
   color:#8c626e;
-  margin-bottom:12px;
-  letter-spacing:.3px;
+  margin-bottom:10px;
   line-height:1.25;
 }
 .welcome-text{
-  font-family:'Libre Baskerville','Tan Jambore',Georgia,serif;
-  font-size:13px;
-  line-height:1.75;
-  color:var(--ink);
+  font-family:'Be Vietnam Pro',sans-serif;
+  font-size:clamp(12px, 2.5vw, 13.5px);
+  font-weight:500;
+  line-height:1.68;
+  color:#514b52;
   text-align:left;
-  margin-bottom:18px;
-  padding:0 2px;
+  margin-bottom:14px;
+  max-height:56%;
+  overflow-y:auto;
 }
 .welcome-text p{margin:0 0 8px}
 .welcome-text p:last-child{margin-bottom:0}
@@ -124,16 +99,15 @@ h1,h2,h3,p{margin-top:0}
   align-items:center;
   justify-content:center;
   cursor:pointer;
+  flex-shrink:0;
 }
 .btn-img-confirm img{
-  max-width:190px;
-  width:100%;
+  width:clamp(130px, 32vw, 175px);
   height:auto;
   display:block;
-  image-rendering:pixelated;
   transition:transform .14s ease;
 }
-.btn-img-confirm:hover img{transform:scale(1.03)}
+.btn-img-confirm:hover img{transform:scale(1.04)}
 .btn-img-confirm:active img{transform:scale(.96)}
 
 .home-shell{max-width:900px;margin:4vh auto 0;background:var(--paper);border:1px solid var(--line);padding:26px}
@@ -240,25 +214,39 @@ td .sub{font-size:11px;color:#827a82;margin-top:4px;line-height:1.5}
 .step-text.current{color:#8a7a3a;font-weight:600}
 .user-order-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .order-chip{font-size:12px!important;padding:6px 10px!important;background:#faf7e8!important;border:1px solid var(--yellowLine)!important;color:#8a7a3a!important}
-.order-chip.active{background:#f3e9b8!important;font-weight:700!important}
 @media(max-width:860px){.role-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.welcome-card{padding:20px 16px 18px}.welcome-title{font-size:22px}.welcome-text{font-size:12.5px}.home-shell{margin:10px auto;padding:18px}.role-card{min-height:220px;padding:18px}.role-card img{width:84px;height:84px}.topbar-inner{flex-direction:column;align-items:flex-start}.top-actions{width:100%}.top-actions button{flex:1}.form-grid,.modal-grid{grid-template-columns:1fr}.field-full,.modal-grid .full{grid-column:auto}.toolbar{flex-direction:column;align-items:stretch}.toolbar-left{width:100%}}
+@media(max-width:560px){
+  .welcome-overlay{padding:14% 13% 12%}
+  .welcome-title{margin-bottom:6px}
+  .welcome-text{line-height:1.55;margin-bottom:10px}
+  .home-shell{margin:10px auto;padding:18px}
+  .role-card{min-height:220px;padding:18px}
+  .role-card img{width:84px;height:84px}
+  .topbar-inner{flex-direction:column;align-items:flex-start}
+  .top-actions{width:100%}
+  .top-actions button{flex:1}
+  .form-grid,.modal-grid{grid-template-columns:1fr}
+  .field-full,.modal-grid .full{grid-column:auto}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-left{width:100%}
+}
 </style>
 </head>
 <body>
 <div id="welcomeScreen">
-  <div class="welcome-card">
-    <div class="pixel-bar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    <img class="welcome-gif" src="https://i.pinimg.com/originals/5b/1e/6d/5b1e6d4e9506f1e6919460c7804cf101.gif" alt="welcome">
-    <div class="welcome-title">lưu ý nên đọc</div>
-    <div class="welcome-text">
-      <p>Web mình lập ra để khách hàng tiện theo dõi đơn hàng những lúc mình không tiện rep và để dễ thống kê hàng ạ.</p>
-      <p>Trước khi giao dịch, mọi người hãy đọc rules mình ghim đầu trang kèm check legit.</p>
-      <p>Web chỉ được lập ra để tiện theo dõi, còn nhiều sai sót, nếu có lỗi gì mọi người ib mình ạ.</p>
+  <div class="welcome-frame-wrap">
+    <img class="welcome-frame-bg" src="https://i.pinimg.com/736x/14/6d/bf/146dbf2109ced5fc281b140aff0d21f2.jpg" alt="Khung lưu ý">
+    <div class="welcome-overlay">
+      <div class="welcome-title">Lưu ý nên đọc</div>
+      <div class="welcome-text">
+        <p>Web mình lập ra để khách hàng tiện theo dõi đơn hàng những lúc mình không tiện rep và để dễ thống kê hàng ạ.</p>
+        <p>Trước khi giao dịch, mọi người hãy đọc rules mình ghim đầu trang kèm check legit.</p>
+        <p>Web chỉ được lập ra để tiện theo dõi, còn nhiều sai sót, nếu có lỗi gì mọi người ib mình ạ.</p>
+      </div>
+      <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Đã đọc">
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjBpu8rpaiSmsQSJdDvfveu1AS5kWeANC_Swi5XT8Fp6xXJo600HgW-FW0jEd2toqPxipLxZTjyWUDSx7ctTCkTKyt_yKttDBYafx8Ux2EVKun35c6Ftff9qjTx6FGjY8Ug58nBySju92pSA0yRGEOtPVoap4Xz-4FGJmkJ37lUJJji-k3yYX0I02d-3A3P/s320/bb157e8bf0760fff7dd97bd1dc2a0585.png" alt="Start">
+      </button>
     </div>
-    <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Đã đọc">
-      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjBpu8rpaiSmsQSJdDvfveu1AS5kWeANC_Swi5XT8Fp6xXJo600HgW-FW0jEd2toqPxipLxZTjyWUDSx7ctTCkTKyt_yKttDBYafx8Ux2EVKun35c6Ftff9qjTx6FGjY8Ug58nBySju92pSA0yRGEOtPVoap4Xz-4FGJmkJ37lUJJji-k3yYX0I02d-3A3P/s320/bb157e8bf0760fff7dd97bd1dc2a0585.png" alt="Đã đọc">
-    </button>
   </div>
 </div>
 
@@ -746,7 +734,7 @@ function getFriendlyFirebaseError(error){
   if(code==='auth/too-many-requests')return'Có quá nhiều lần thử. Thử lại sau.';
   if(code==='auth/unauthorized-domain')return'Chưa thêm domain vào Authorized domains.';
   if(code==='auth/network-request-failed')return'Không kết nối được mạng.';
-  if(code==='permission-denied'||message.toLowerCase().includes('insufficient permissions')||message.toLowerCase().includes('missing or insufficient permissions'))return'Firebase từ chối quyền. Kiểm tra Firestore Rules và bật Authentication Email/Password.';
+  if(code==='permission-denied'||message.toLowerCase().includes('insufficient permissions'))return'Firebase từ chối quyền ('+(code||'permission-denied')+'). Hãy mở Firestore Rules và bấm Publish.';
   return message||'Có lỗi xảy ra.';
 }
 
@@ -1122,27 +1110,32 @@ function legacyId(raw){
 }
 
 async function migrateLocalOrders(){
-  let oldOrders=[];
-  try{const p=JSON.parse(localStorage.getItem('shop_orders')||'[]');if(Array.isArray(p))oldOrders=p}catch(e){}
-  if(!oldOrders.length)return 0;
-  const existing=await getDocs(collection(db,'orders'));
-  const seen=new Set(existing.docs.map(i=>i.id));
-  const pending=[];
-  for(const item of oldOrders){
-    const id=legacyId(item);
-    if(seen.has(id))continue;
-    seen.add(id);
-    pending.push({id,data:normalizeOrder(item,id)});
+  try{
+    let oldOrders=[];
+    try{const p=JSON.parse(localStorage.getItem('shop_orders')||'[]');if(Array.isArray(p))oldOrders=p}catch(e){}
+    if(!oldOrders.length)return 0;
+    const existing=await getDocs(collection(db,'orders'));
+    const seen=new Set(existing.docs.map(i=>i.id));
+    const pending=[];
+    for(const item of oldOrders){
+      const id=legacyId(item);
+      if(seen.has(id))continue;
+      seen.add(id);
+      pending.push({id,data:normalizeOrder(item,id)});
+    }
+    for(let i=0;i<pending.length;i+=200){
+      const batch=writeBatch(db);
+      pending.slice(i,i+200).forEach(item=>{
+        batch.set(doc(db,'orders',item.id),item.data);
+        batch.set(doc(db,'public_tracking',item.id),toPublicTrackingPayload(item.data));
+      });
+      await batch.commit();
+    }
+    return pending.length;
+  }catch(e){
+    console.warn('migrateLocalOrders:',e);
+    return 0;
   }
-  for(let i=0;i<pending.length;i+=200){
-    const batch=writeBatch(db);
-    pending.slice(i,i+200).forEach(item=>{
-      batch.set(doc(db,'orders',item.id),item.data);
-      batch.set(doc(db,'public_tracking',item.id),toPublicTrackingPayload(item.data));
-    });
-    await batch.commit();
-  }
-  return pending.length;
 }
 
 async function syncMissingPublicTracking(orderList){
@@ -1165,18 +1158,25 @@ async function syncMissingPublicTracking(orderList){
 async function startLiveSync(){
   if(stopOrdersListener)stopOrdersListener();
   if(stopSettingsListener)stopSettingsListener();
-  const migrated=await migrateLocalOrders();
-  if(migrated>0&&window.setSyncStatus){
-    window.setSyncStatus('Đã chuyển '+migrated+' đơn cũ lên Firebase.');
-    alert('Đã chuyển '+migrated+' đơn cũ lên Firebase!');
-  }
+
+  migrateLocalOrders().then(migrated=>{
+    if(migrated>0&&window.setSyncStatus){
+      window.setSyncStatus('Đã chuyển '+migrated+' đơn cũ lên Firebase.');
+    }
+  });
+
   const settingsRef=doc(db,'settings','main');
-  const settingsSnap=await getDoc(settingsRef);
-  if(!settingsSnap.exists()){
-    let local={rate:3500,shippingRate:25000};
-    try{local={...local,...JSON.parse(localStorage.getItem('shop_settings')||'{}')}}catch(e){}
-    await setDoc(settingsRef,{rate:Number(local.rate)||3500,shippingRate:Number(local.shippingRate)||25000});
+  try{
+    const settingsSnap=await getDoc(settingsRef);
+    if(!settingsSnap.exists()){
+      let local={rate:3500,shippingRate:25000};
+      try{local={...local,...JSON.parse(localStorage.getItem('shop_settings')||'{}')}}catch(e){}
+      await setDoc(settingsRef,{rate:Number(local.rate)||3500,shippingRate:Number(local.shippingRate)||25000});
+    }
+  }catch(e){
+    console.warn('Init settings:',e);
   }
+
   let initialBackfillDone=false;
   stopOrdersListener=onSnapshot(collection(db,'orders'),snapshot=>{
     const list=snapshot.docs.map(item=>normalizeOrder(item.data(),item.id));
@@ -1188,8 +1188,9 @@ async function startLiveSync(){
     if(window.receiveCloudOrders)window.receiveCloudOrders(list);
   },error=>{
     console.error('Firestore orders:',error);
-    if(window.setSyncStatus)window.setSyncStatus('Lỗi đồng bộ đơn: '+error.message,true);
+    if(window.setSyncStatus)window.setSyncStatus('Lỗi đồng bộ đơn (kiểm tra Firestore Rules): '+error.code,true);
   });
+
   stopSettingsListener=onSnapshot(settingsRef,snapshot=>{
     if(snapshot.exists()&&window.receiveCloudSettings)window.receiveCloudSettings(snapshot.data());
   },error=>console.error('Firestore settings:',error));
@@ -1202,12 +1203,7 @@ async function login(password){
     await signOut(auth);
     throw new Error('Tài khoản không phải Chủ shop.');
   }
-  try{
-    await startLiveSync();
-  }catch(error){
-    await signOut(auth);
-    throw error;
-  }
+  await startLiveSync();
 }
 
 async function logoutAdmin(){
@@ -1258,7 +1254,6 @@ async function getPublicOrderByCode(code){
   return{id:d.id,...d.data()};
 }
 
-// Chỉ dùng 1 điều kiện where('phoneLast4','==',...) để tránh lỗi thiếu Composite Index trên Firestore
 async function getPublicOrdersByNameAndPhone4(name,phone4){
   const normalizedTarget=normName(name);
   const targetPhone4=String(phone4||'').trim();
