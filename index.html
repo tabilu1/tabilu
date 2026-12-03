@@ -1,14 +1,704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đơn hàng</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
-/* Thu gọn nhẹ bảng quản trị để dễ quan sát */
-th, td { padding: 9px 9px; font-size: 12px; }
-th { font-size: 10.5px; }
-td .sub { font-size: 10.5px; margin-top: 2px; line-height: 1.35; }
-td .created-time { font-size: 10px; padding: 1px 5px; margin-top: 2px; }
-.milestone-checks { gap: 4px; min-width: 210px; }
-.milestone-pill { font-size: 10.5px; padding: 3px 6px; gap: 4px; }
-.inline-input { padding: 5px 7px !important; font-size: 11.5px !important; min-width: 110px; }
-.save-route-btn { padding: 5px 9px !important; font-size: 11px !important; }
+:root{
+  --page:#f8f4ea;
+  --paper:#fffdf8;
+  --pink:#f0dde3;
+  --pinkLine:#c7a6b1;
+  --blue:#dfeaf0;
+  --blueLine:#a8bec9;
+  --yellow:#f7f0d8;
+  --yellowLine:#d4c48a;
+  --ink:#514b52;
+  --line:#d8d0d6;
+  --green:#e3ebdf;
+  --red:#f1e0e3;
+}
+*{box-sizing:border-box;box-shadow:none!important;text-shadow:none!important}
+html,body{margin:0;min-height:100%;background:var(--page)!important;color:var(--ink)!important;font-family:'Be Vietnam Pro',sans-serif}
+.hidden{display:none!important}
+button{font-family:'Be Vietnam Pro',sans-serif;font-weight:600;color:var(--ink)!important;background:#eee7eb!important;border:2px solid #b8adb5!important;border-radius:2px!important;padding:9px 13px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .15s ease}
+button:disabled{opacity:.6;cursor:wait}
+input,textarea,select{width:100%;font:inherit;font-size:13.5px;color:var(--ink)!important;background:var(--paper)!important;border:1px solid #d5cbd2!important;border-radius:3px!important;padding:9px 11px;outline-color:#c8a8b3}
+input::placeholder,textarea::placeholder{color:#9a9299}
+label{display:block;font-size:11.5px;font-weight:600;margin-bottom:5px;color:#786b73}
+h1,h2,h3,p{margin-top:0}
+.page{min-height:100vh;background:var(--page);padding:24px 14px 48px}
+
+/* Tuyết rơi nhẹ nhàng */
+#snowLayer{
+  position:fixed;
+  inset:0;
+  z-index:110;
+  pointer-events:none;
+  overflow:hidden;
+}
+.snowflake{
+  position:absolute;
+  top:-20px;
+  color:#ffffff;
+  opacity:.82;
+  user-select:none;
+  animation-name:snowFall;
+  animation-timing-function:linear;
+  animation-iteration-count:infinite;
+}
+@keyframes snowFall{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(var(--drift,18px),50vh,0) rotate(180deg)}
+  100%{transform:translate3d(0,104vh,0) rotate(360deg)}
+}
+
+/* Màn hình lưu ý đầu trang: phóng to bảng & chỉ bấm nút Start */
+#welcomeScreen{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:var(--page);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+  overflow-y:auto;
+}
+.welcome-banner-wrap{
+  width:min(1020px, 96vw);
+  margin:auto;
+  text-align:center;
+}
+.welcome-banner-img{
+  width:100%;
+  height:auto;
+  display:block;
+  user-select:none;
+  pointer-events:none;
+}
+.welcome-banner-actions{
+  margin-top:14px;
+  display:flex;
+  justify-content:center;
+}
+.btn-img-confirm{
+  background:transparent!important;
+  border:none!important;
+  padding:0!important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.btn-img-confirm img{
+  width:clamp(145px, 30vw, 195px);
+  height:auto;
+  display:block;
+  transition:transform .14s ease;
+}
+.btn-img-confirm:hover img{transform:scale(1.04)}
+.btn-img-confirm:active img{transform:scale(.96)}
+
+/* Khung thông báo nổi kéo thả (chỉ hiện ở trang chính & các trang khách hàng) */
+#floatingNotice{
+  position:fixed;
+  top:84px;
+  right:18px;
+  z-index:85;
+  width:min(290px, calc(100vw - 28px));
+  background:var(--paper);
+  border:2px solid var(--pinkLine);
+  outline:1px solid var(--line);
+  outline-offset:-5px;
+  user-select:none;
+}
+.notice-header{
+  background:var(--pink);
+  border-bottom:1px solid var(--pinkLine);
+  padding:8px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:grab;
+  touch-action:none;
+}
+.notice-header:active{cursor:grabbing}
+.notice-title-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:700;
+  color:#8c626e;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.notice-controls{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-shrink:0;
+}
+.notice-controls button{
+  padding:2px 6px!important;
+  font-size:11px!important;
+  line-height:1.2;
+  background:var(--paper)!important;
+  border:1px solid var(--pinkLine)!important;
+  color:#8c626e!important;
+}
+.notice-body{
+  padding:12px 13px;
+  font-size:12.5px;
+  line-height:1.6;
+  color:var(--ink);
+  white-space:pre-line;
+  word-break:break-word;
+  max-height:240px;
+  overflow-y:auto;
+  user-select:text;
+}
+.notice-footer{
+  padding:5px 12px 7px;
+  font-size:10px;
+  color:#9a8d94;
+  text-align:right;
+  border-top:1px dashed #eadce0;
+}
+
+.home-shell{max-width:900px;margin:4vh auto 0;background:var(--paper);border:1px solid var(--line);padding:26px}
+.home-title{text-align:center;margin-bottom:22px}
+.home-title h1{font-size:clamp(22px,4vw,30px);font-weight:600;letter-spacing:-.5px;margin-bottom:8px}
+.home-title p{font-size:11px;letter-spacing:2px;color:#827a82;font-weight:600}
+.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.role-card{min-height:260px;padding:22px 16px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;cursor:pointer}
+.role-card.customer{background:#f6e9ec;border-color:#dec5cc}
+.role-card.track{background:var(--yellow);border-color:var(--yellowLine)}
+.role-card.owner{background:#e8eef2;border-color:#c5d4dc}
+.role-card img{width:96px;height:96px;object-fit:cover;border:2px solid #cfc4cb;margin:0 auto 12px}
+.role-card h2{font-size:17px;font-weight:600;margin:0 0 14px}
+.role-card.customer h2{color:#8c626e}
+.role-card.track h2{color:#8a7a3a}
+.role-card.owner h2{color:#536a78}
+.role-card.customer button{background:var(--pink)!important;border-color:var(--pinkLine)!important;width:100%;font-size:12px}
+.role-card.track button{background:#f3e9b8!important;border-color:var(--yellowLine)!important;width:100%;font-size:12px}
+.role-card.owner button{background:var(--blue)!important;border-color:var(--blueLine)!important;width:100%;font-size:12px}
+.password-link{text-align:center;margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.password-link button{font-size:11px;background:#f4efe9!important}
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:13px 0}
+.topbar-inner{width:min(1260px,calc(100% - 28px));margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;display:grid;place-items:center;background:var(--blue);color:#536a78}
+.brand h1{font-size:16.5px;font-weight:600;margin:0;color:#536a78}
+.brand p{font-size:11px;color:#827a82;margin:2px 0 0}
+.top-actions{display:flex;flex-wrap:wrap;gap:7px}
+.top-actions button{font-size:11px;background:#e5edf1!important;border-color:#bccdd5!important}
+.top-actions .notice-button{background:var(--pink)!important;border-color:var(--pinkLine)!important}
+.top-actions .add-button{background:var(--green)!important;border-color:#bdcfbd!important}
+.content{width:min(1260px,calc(100% - 28px));margin:20px auto}
+
+/* 2 phần trong Quản trị */
+.admin-section-switch{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.admin-tab-btn{font-size:12.5px!important;padding:8px 14px!important;background:var(--paper)!important;border:2px solid var(--line)!important;color:#6e656d!important}
+.admin-tab-btn.active{background:#e6eef2!important;border-color:#9db6c4!important;color:#3f5663!important}
+.admin-tab-btn.route-tab.active{background:#faf2d4!important;border-color:var(--yellowLine)!important;color:#78682b!important}
+
+.section-block-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.section-block-head h2{font-size:15px;font-weight:700;margin:0;color:#536a78}
+.section-block-head.route-head h2{color:#8a7a3a}
+.section-block-head span{font-size:11.5px;color:#827a82}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--paper);border:1px solid var(--line);padding:14px}
+.stat p{font-size:11px;font-weight:600;color:#827a82;margin:0 0 6px}
+.stat strong{font-size:19px;font-weight:600}
+.toolbar{background:var(--paper);border:1px solid var(--line);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar-left{width:min(340px,100%)}
+.toolbar-right{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.toolbar-right button{font-size:11.5px;white-space:nowrap}
+.table-panel{background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.table-scroll{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+thead{background:#e6eef2;color:#536a78}
+.route-table thead{background:#f5edd0;color:#78682b}
+th,td{padding:8px 8px;border-bottom:1px solid #e8e2e5;vertical-align:top}
+th{font-size:10.5px;white-space:nowrap}
+tbody tr:hover{background:#f8f5f3}
+td .sub{font-size:10.5px;color:#827a82;margin-top:2px;line-height:1.35}
+td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px solid #e4d8de;display:inline-block;padding:1px 5px;border-radius:2px;margin-top:2px}
+.number{text-align:right;white-space:nowrap}
+.status{display:inline-block;padding:4px 7px;font-size:10.5px;border:1px solid #ddd;border-radius:2px;white-space:nowrap}
+.status-new{background:#f6e7ea;border-color:#dec4cb}
+.status-cn{background:#f3ebd9;border-color:#e4d7ba}
+.status-transit{background:#ebe4f1;border-color:#d6cddd}
+.status-done{background:#e3ebdf;border-color:#cbdcc9}
+.status-cancel{background:#f1e0e3;border-color:#dfc3c9}
+.actions{display:flex;gap:4px}
+.actions button{padding:5px 7px;font-size:11px}
+.actions .delete{background:var(--red)!important;border-color:#dfc3c9!important}
+.empty{text-align:center;padding:32px;color:#827a82}
+
+.milestone-checks{display:flex;flex-wrap:wrap;gap:4px;min-width:200px}
+.milestone-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:10.5px;
+  padding:3px 6px;
+  border:1px solid #dfd5b2;
+  background:#fcf9ee;
+  border-radius:2px;
+  cursor:pointer;
+  user-select:none;
+}
+.milestone-pill input[type="checkbox"]{width:auto;margin:0;padding:0;accent-color:#8a7a3a;cursor:pointer}
+.milestone-pill.checked{background:#e3ebdf;border-color:#9bb89a;color:#3d5c3d;font-weight:600}
+.inline-input{padding:5px 7px!important;font-size:11.5px!important;min-width:105px}
+.save-route-btn{padding:5px 9px!important;font-size:11px!important;background:#e3ebdf!important;border-color:#a8c2a6!important;white-space:nowrap}
+
+.form-card{max-width:700px;margin:26px auto;background:var(--paper);border:2px solid #dec4cb;padding:24px}
+.form-card.track-card{border-color:var(--yellowLine)}
+.form-title{text-align:center;margin-bottom:22px}
+.form-title h2{font-size:22px;color:#8c626e;font-weight:600;margin-bottom:7px}
+.form-title.track-title h2{color:#8a7a3a}
+.form-title p{font-size:12px;color:#827a82}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{min-width:0}
+.field-full{grid-column:1/-1}
+.submit-order{width:100%;margin-top:18px;padding:13px;background:var(--pink)!important;border-color:var(--pinkLine)!important}
+.submit-track{width:100%;margin-top:14px;padding:13px;background:#f3e9b8!important;border-color:var(--yellowLine)!important}
+.modal{position:fixed;inset:0;z-index:95;background:rgba(81,75,82,.42);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:var(--paper);border:2px solid #c4d5dd;width:min(100%,520px);max-height:92vh;overflow:auto;padding:22px}
+.modal-card.small{width:min(100%,390px)}
+.modal-card.wide{width:min(100%,640px)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.modal-head h3{font-size:17px;font-weight:600;margin:0}
+.modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modal-grid .full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.modal-actions button.primary{background:var(--green)!important;border-color:#bdcfbd!important}
+.login-art{width:82px;height:82px;object-fit:cover;border:2px solid #c4d5dd;margin:0 auto 12px}
+.login-title{text-align:center}
+.login-title h2{font-size:20px;font-weight:600;color:#536a78;margin-bottom:6px}
+.login-title p{font-size:12px;color:#827a82}
+.error{font-size:12px;color:#90616a;margin:8px 0}
+.success-code{font-size:22px;font-weight:600;color:#8c626e;background:#fcf4f5;border:1px solid #dec4cb;padding:14px;margin:14px 0;user-select:all}
+.sync-status{font-size:11px;color:#58745e;margin-top:4px}
+.track-tabs{display:flex;gap:0;margin-bottom:18px;border-bottom:2px solid var(--line)}
+.track-tab{flex:1;text-align:center;padding:12px 8px;font-size:13px;font-weight:600;cursor:pointer;background:transparent!important;border:none!important;border-bottom:3px solid transparent;border-radius:0!important;color:#827a82!important}
+.track-tab.active{color:#8a7a3a!important;border-bottom-color:var(--yellowLine)!important;background:#faf7e8!important}
+.track-result{background:var(--paper);border:1px solid var(--line);padding:20px;margin-top:10px}
+.track-info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0eae9;font-size:14px}
+.track-info-row:last-child{border-bottom:none}
+.track-label{color:#827a82;font-weight:500}
+.track-value{font-weight:600;text-align:right;max-width:60%;word-break:break-word}
+.status-steps{margin-top:18px}
+.status-step{display:flex;align-items:flex-start;gap:12px;padding:10px 0;position:relative}
+.status-step::before{content:'';position:absolute;left:11px;top:32px;bottom:-10px;width:2px;background:#e5d9dc}
+.status-step:last-child::before{display:none}
+.step-dot{width:24px;height:24px;border-radius:50%;border:2px solid #d5cbd2;background:#f8f4ea;flex-shrink:0;display:grid;place-items:center;font-size:11px;z-index:1}
+.step-dot.done{background:#e3ebdf;border-color:#9bb89a;color:#4a6b4a}
+.step-dot.current{background:#f3e9b8;border-color:var(--yellowLine);color:#8a7a3a;font-weight:700}
+.step-text{font-size:13px;padding-top:2px}
+.step-text.done{color:#58745e}
+.step-text.current{color:#8a7a3a;font-weight:600}
+.user-order-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.order-chip{font-size:12px!important;padding:6px 10px!important;background:#faf7e8!important;border:1px solid var(--yellowLine)!important;color:#8a7a3a!important}
+@media(max-width:860px){.role-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .home-shell{margin:10px auto;padding:18px}
+  .role-card{min-height:220px;padding:18px}
+  .role-card img{width:84px;height:84px}
+  .topbar-inner{flex-direction:column;align-items:flex-start}
+  .top-actions{width:100%}
+  .top-actions button{flex:1}
+  .form-grid,.modal-grid{grid-template-columns:1fr}
+  .field-full,.modal-grid .full{grid-column:auto}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-left{width:100%}
+}
 </style>
+</head>
+<body>
+<div id="snowLayer" aria-hidden="true"></div>
+
+<div id="welcomeScreen">
+  <div class="welcome-banner-wrap">
+    <img
+      class="welcome-banner-img"
+      src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmcf38d08M4cY_Q70UVi8PH1n_FT-bRvDXZMZaoAw0ka8D3G4VgDAGlMh9F4oskFqs3Dr-BdruL7G1mJ4Y0HhKV_EF8X9X9ejsnvjquBUnLOiD-IvUmOTmLIZR1DQyWNadXPziS4u_2I3BhxbC2RjHnaPmpaYGBzLnRWtglYCdH4J6nTL2s58zGMwjjkdu/s1600/Untitled%20(2000%20x%201100%20px)%20(1)%20(1).png"
+      alt="Lưu ý nên đọc"
+    >
+    <div class="welcome-banner-actions">
+      <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Bắt đầu">
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjBpu8rpaiSmsQSJdDvfveu1AS5kWeANC_Swi5XT8Fp6xXJo600HgW-FW0jEd2toqPxipLxZTjyWUDSx7ctTCkTKyt_yKttDBYafx8Ux2EVKun35c6Ftff9qjTx6FGjY8Ug58nBySju92pSA0yRGEOtPVoap4Xz-4FGJmkJ37lUJJji-k3yYX0I02d-3A3P/s320/bb157e8bf0760fff7dd97bd1dc2a0585.png" alt="Start">
+      </button>
+    </div>
+  </div>
+</div>
+
+<aside id="floatingNotice" class="hidden" aria-label="Thông báo từ shop">
+  <div id="noticeDragHandle" class="notice-header" title="Giữ và kéo để di chuyển khung thông báo">
+    <div class="notice-title-bar">
+      <i class="fa-solid fa-bullhorn"></i>
+      <span id="floatingNoticeTitle">Thông báo từ shop</span>
+    </div>
+    <div class="notice-controls" onpointerdown="event.stopPropagation()">
+      <button type="button" id="toggleNoticeBodyBtn" onclick="toggleNoticeCollapse()" title="Thu gọn / Mở rộng">—</button>
+      <button type="button" onclick="dismissFloatingNotice()" title="Đóng tạm">&times;</button>
+    </div>
+  </div>
+  <div id="floatingNoticeBody" class="notice-body"></div>
+  <div id="floatingNoticeFooter" class="notice-footer">Kéo thanh trên để di chuyển</div>
+</aside>
+
+<section id="roleSelectScreen" class="page hidden">
+  <div class="home-shell">
+    <div class="home-title">
+      <h1>Cổng dịch vụ đặt hàng</h1>
+      <p>Vui lòng chọn cổng truy cập phù hợp</p>
+    </div>
+    <div class="role-grid">
+      <div class="role-card customer" role="button" tabindex="0" onclick="openCustomerPortal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCustomerPortal();}">
+        <div>
+          <img src="https://i.pinimg.com/736x/df/99/3b/df993bf7e87d747090382f0d8b47013e.jpg" alt="Khách hàng">
+          <h2>Khách hàng</h2>
+        </div>
+        <button type="button" onclick="event.stopPropagation();openCustomerPortal()">Vào cổng đặt đơn <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+      <div class="role-card track" role="button" tabindex="0" onclick="promptTrackLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();promptTrackLogin();}">
+        <div>
+          <img src="https://i.pinimg.com/736x/00/1c/22/001c22c7cab0e5534a615f6007190b12.jpg" alt="Theo dõi">
+          <h2>Theo dõi đơn hàng</h2>
+        </div>
+        <button type="button" onclick="event.stopPropagation();promptTrackLogin()">Tra cứu đơn <i class="fa-solid fa-key"></i></button>
+      </div>
+      <div class="role-card owner" role="button" tabindex="0" onclick="promptAdminLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();promptAdminLogin();}">
+        <div>
+          <img src="https://i.pinimg.com/736x/ed/d3/1d/edd31d6806f3499daae289b899691909.jpg" alt="Chủ shop">
+          <h2>Chủ shop</h2>
+        </div>
+        <button type="button" onclick="event.stopPropagation();promptAdminLogin()">Vào cổng quản trị <i class="fa-solid fa-key"></i></button>
+      </div>
+    </div>
+    <div class="password-link">
+      <button type="button" onclick="reopenWelcome()"><i class="fa-solid fa-book-open"></i> Xem lại lưu ý</button>
+      <button type="button" id="reopenNoticeBtn" class="hidden" onclick="reopenFloatingNotice()"><i class="fa-solid fa-bullhorn"></i> Mở thông báo</button>
+      <button type="button" onclick="changeAdminPasswordPrompt()"><i class="fa-solid fa-lock"></i> Đổi mật khẩu chủ shop</button>
+    </div>
+  </div>
+</section>
+
+<section id="customerPortal" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><div class="brand-icon"><i class="fa-solid fa-bag-shopping"></i></div><h1>Góc đặt hàng khách hàng</h1></div>
+      <div class="top-actions">
+        <button type="button" class="reopen-notice-sub hidden" onclick="reopenFloatingNotice()"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+        <button type="button" onclick="backToHome()"><i class="fa-solid fa-house"></i> Trang chủ</button>
+      </div>
+    </div>
+  </header>
+  <main class="content">
+    <div class="form-card">
+      <div class="form-title"><h2>Phiếu gửi thông tin order</h2><p>Điền địa chỉ và chi tiết mặt hàng để shop hỗ trợ nha!</p></div>
+      <form id="customerOrderForm" onsubmit="submitCustomerOrder(event)">
+        <div class="form-grid">
+          <div class="field"><label for="cusName">Họ và tên nhận hàng *</label><input id="cusName" required maxlength="100" placeholder="Nhập tên người nhận..."></div>
+          <div class="field"><label for="cusPhone">Số điện thoại liên hệ *</label><input id="cusPhone" type="tel" required maxlength="30" placeholder="Số điện thoại nhận hàng..."></div>
+          <div class="field field-full"><label for="cusAddress">Địa chỉ nhận hàng đầy đủ *</label><textarea id="cusAddress" rows="3" required placeholder="Ví dụ: 123 Nguyễn Huệ, Phường Bến Nghé, Quận 1..."></textarea></div>
+          <div class="field field-full"><label for="cusProduct">Mô tả sản phẩm muốn đặt *</label><input id="cusProduct" required placeholder="Ví dụ: Áo khoác màu hồng size L..."></div>
+          <div class="field"><label for="cusQty">Số lượng</label><input type="number" id="cusQty" value="1" min="1"></div>
+          <div class="field"><label for="cusDeliveryNote">Khung giờ giao / ghi chú địa điểm</label><input id="cusDeliveryNote" placeholder="Ví dụ: Giao giờ hành chính..."></div>
+          <div class="field"><label for="cusFbLink">Link Facebook</label><input id="cusFbLink" type="url" placeholder="https://facebook.com/..."></div>
+          <div class="field"><label for="cusPaymentType">Tình trạng thanh toán</label><select id="cusPaymentType"><option value="">-- Chọn --</option><option value="Đã cọc">Đã cọc</option><option value="Đã CK full">Đã chuyển khoản full</option><option value="Chưa thanh toán">Chưa thanh toán</option></select></div>
+          <div class="field field-full"><label for="cusBillCk">Link / ghi chú Bill CK</label><input id="cusBillCk" placeholder="Link ảnh bill hoặc ghi chú chuyển khoản..."></div>
+        </div>
+        <button id="customerSubmitButton" type="submit" class="submit-order"><i class="fa-solid fa-paper-plane"></i> Gửi đơn hàng ngay</button>
+      </form>
+    </div>
+  </main>
+</section>
+
+<section id="trackPortal" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" style="background:var(--yellow);color:#8a7a3a"><i class="fa-solid fa-truck"></i></div>
+        <div><h1 style="color:#8a7a3a">Theo dõi đơn hàng</h1><p id="trackWelcomeUser">Cổng tra cứu cho khách hàng</p></div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="reopen-notice-sub hidden" onclick="reopenFloatingNotice()"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+        <button type="button" onclick="backToHome()"><i class="fa-solid fa-house"></i> Trang chủ</button>
+      </div>
+    </div>
+  </header>
+  <main class="content">
+    <div class="form-card track-card">
+      <div class="form-title track-title"><h2>Tra cứu đơn hàng</h2><p>Chọn đơn của bạn hoặc nhập mã đơn để xem lộ trình và mã vận đơn</p></div>
+      <div id="userOrdersQuickList" class="hidden">
+        <label>Các đơn hàng của bạn (bấm để xem nhanh):</label>
+        <div id="userOrderChips" class="user-order-chips"></div>
+      </div>
+      <div class="field" style="margin-bottom:14px"><label for="trackCodeInput">Mã đơn hàng</label><input id="trackCodeInput" placeholder="Ví dụ: ORD-12345678" style="font-size:16px" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupOrder();}"></div>
+      <button type="button" class="submit-track" onclick="lookupOrder()"><i class="fa-solid fa-magnifying-glass"></i> Tra cứu đơn hàng</button>
+      <p id="trackError" class="error hidden" style="margin-top:12px"></p>
+      <div id="trackResultBox" class="hidden" style="margin-top:22px">
+        <div class="track-tabs">
+          <button type="button" class="track-tab active" id="tabWarehouse" onclick="switchTrackTab('warehouse')"><i class="fa-solid fa-warehouse"></i> Lộ trình về kho</button>
+          <button type="button" class="track-tab" id="tabShipping" onclick="switchTrackTab('shipping')"><i class="fa-solid fa-barcode"></i> Mã vận đơn</button>
+        </div>
+        <div id="panelWarehouse" class="track-result">
+          <div class="track-info-row"><span class="track-label">Mã hàng</span><span class="track-value" id="trackOrderCode">—</span></div>
+          <div class="track-info-row"><span class="track-label">Sản phẩm</span><span class="track-value" id="trackProductName">—</span></div>
+          <div class="track-info-row"><span class="track-label">Số tiền đã chuyển khoản</span><span class="track-value" id="trackAmount">—</span></div>
+          <div class="track-info-row"><span class="track-label">Trạng thái hiện tại</span><span class="track-value" id="trackCurrentStatus">—</span></div>
+          <div class="status-steps" id="statusSteps"></div>
+        </div>
+        <div id="panelShipping" class="track-result hidden">
+          <div class="track-info-row"><span class="track-label">Mã hàng</span><span class="track-value" id="trackShipCode">—</span></div>
+          <div class="track-info-row"><span class="track-label">Mã vận đơn (MVD)</span><span class="track-value" id="trackMVD" style="font-size:16px;color:#8a7a3a">—</span></div>
+          <p style="font-size:12px;color:#827a82;margin-top:14px;text-align:center">Dùng mã vận đơn để tra cứu trên đơn vị vận chuyển tương ứng.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<section id="adminPortal" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <div><h1>Đơn hàng</h1><p>Bảng điều hành đơn hàng Trung - Việt</p><div id="syncStatus" class="sync-status">Chưa đăng nhập quản trị</div></div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="notice-button" onclick="openAnnouncementModal()"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+        <button type="button" onclick="changeAdminPasswordPrompt()"><i class="fa-solid fa-key"></i> Đổi MK</button>
+        <button type="button" onclick="openSettingsModal()"><i class="fa-solid fa-gear"></i> Tỷ Giá/Cước</button>
+        <button type="button" class="add-button" onclick="openAdminModal()"><i class="fa-solid fa-plus"></i> Thêm Đơn</button>
+        <button type="button" onclick="backToHome()"><i class="fa-solid fa-right-from-bracket"></i> Thoát</button>
+      </div>
+    </div>
+  </header>
+  <main class="content">
+    <div class="admin-section-switch">
+      <button type="button" id="adminTabStats" class="admin-tab-btn active" onclick="switchAdminSection('stats')">
+        <i class="fa-solid fa-table-list"></i> Phần 1: Thống kê & đơn hàng
+      </button>
+      <button type="button" id="adminTabRoute" class="admin-tab-btn route-tab" onclick="switchAdminSection('route')">
+        <i class="fa-solid fa-route"></i> Phần 2: Tick lộ trình & cập nhật MVD cho khách
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left"><input id="searchInput" type="search" oninput="filterOrders()" placeholder="Tìm mã đơn, tên, SĐT, sản phẩm, kho, MVD..."></div>
+      <div class="toolbar-right">
+        <select id="statusFilter" onchange="filterOrders()" style="width:auto;min-width:155px">
+          <option value="">Tất cả trạng thái</option>
+          <option>Mới tạo</option>
+          <option>Đã đặt TQ</option>
+          <option>Đang về VN</option>
+          <option>Đã giao</option>
+          <option>Đã hủy</option>
+        </select>
+        <button type="button" onclick="exportCSV()"><i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)</button>
+        <button type="button" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Xuất JSON</button>
+      </div>
+    </div>
+
+    <div id="adminStatsSection">
+      <div class="section-block-head">
+        <h2>Phần 1 • Thống kê & chi tiết đơn hàng</h2>
+        <span>Hiển thị ngày/giờ khách điền đơn & tính lợi nhuận</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><p>Tổng đơn hàng</p><strong id="statTotalOrders">0</strong></div>
+        <div class="stat"><p>Tổng doanh thu</p><strong id="statTotalRevenue">0 đ</strong></div>
+        <div class="stat"><p>Tổng chi phí</p><strong id="statTotalCost">0 đ</strong></div>
+        <div class="stat"><p>Lợi nhuận ròng</p><strong id="statTotalProfit">0 đ</strong></div>
+      </div>
+      <div class="table-panel">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Mã đơn / thời gian điền</th><th>Khách hàng</th><th>Sản phẩm & địa chỉ</th><th>Thanh toán / FB / Bill</th>
+              <th class="number">Tiền gốc (¥ / đ)</th><th class="number">Cân & phí TV</th><th class="number">Bán & lợi nhuận</th>
+              <th>Kho / Lộ trình</th><th>MVD</th><th>Trạng thái</th><th>Hành động</th>
+            </tr></thead>
+            <tbody id="adminOrderTable"></tbody>
+          </table>
+        </div>
+        <div id="adminEmpty" class="empty hidden"><i class="fa-solid fa-box-open"></i><p>Chưa có đơn hàng nào khớp điều kiện.</p></div>
+      </div>
+    </div>
+
+    <div id="adminRouteSection" class="hidden">
+      <div class="section-block-head route-head">
+        <h2>Phần 2 • Tick lộ trình & cập nhật mã vận đơn (MVD)</h2>
+        <span>Tick mốc lộ trình hoặc nhập MVD rồi bấm "Lưu" để khách tra cứu thấy ngay</span>
+      </div>
+      <div class="table-panel" style="border-color:var(--yellowLine)">
+        <div class="table-scroll">
+          <table class="route-table">
+            <thead><tr>
+              <th>Mã đơn / thời gian điền</th>
+              <th>Khách & sản phẩm</th>
+              <th>Tick mốc lộ trình về kho</th>
+              <th>Mốc hiện tại</th>
+              <th>Mã vận đơn (MVD)</th>
+              <th>Kho / Đã CK</th>
+              <th>Cập nhật</th>
+            </tr></thead>
+            <tbody id="adminRouteTable"></tbody>
+          </table>
+        </div>
+        <div id="adminRouteEmpty" class="empty hidden"><i class="fa-solid fa-route"></i><p>Chưa có đơn hàng nào để cập nhật lộ trình.</p></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div id="announcementModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><h3><i class="fa-solid fa-bullhorn"></i> Cài đặt khung thông báo nổi</h3><button type="button" onclick="closeAnnouncementModal()">&times;</button></div>
+    <div class="field">
+      <label for="annEnabled">Trạng thái hiển thị</label>
+      <select id="annEnabled">
+        <option value="true">Bật (hiển thị ở trang chính & trang khách hàng)</option>
+        <option value="false">Tắt (ẩn khung thông báo)</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="annSide">Vị trí mặc định</label>
+      <select id="annSide">
+        <option value="right">Bên phải màn hình</option>
+        <option value="left">Bên trái màn hình</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="annTitle">Tiêu đề khung thông báo</label>
+      <input id="annTitle" maxlength="60" placeholder="Ví dụ: Thông báo lịch về hàng / Nghỉ lễ...">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="annContent">Nội dung thông báo *</label>
+      <textarea id="annContent" rows="4" placeholder="Nhập nội dung cần thông báo cho khách hàng..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" onclick="closeAnnouncementModal()">Đóng</button>
+      <button type="button" id="saveAnnButton" onclick="saveAnnouncement()" class="primary">Lưu & đăng thông báo</button>
+    </div>
+  </div>
+</div>
+
+<div id="trackLoginModal" class="modal hidden">
+  <div class="modal-card small">
+    <div class="login-title">
+      <img class="login-art" src="https://i.pinimg.com/736x/00/1c/22/001c22c7cab0e5534a615f6007190b12.jpg" alt="Theo dõi">
+      <h2 style="color:#8a7a3a">Đăng nhập theo dõi</h2>
+      <p>Nhập 4 số cuối SĐT + tên nhận hàng</p>
+    </div>
+    <form onsubmit="submitTrackLogin(event)">
+      <div class="field"><label for="trackLoginPhone4">4 số cuối điện thoại *</label><input id="trackLoginPhone4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="Ví dụ: 6789" style="font-size:16px;letter-spacing:4px"></div>
+      <div class="field" style="margin-top:12px"><label for="trackLoginName">Tên nhận hàng *</label><input id="trackLoginName" type="text" required placeholder="Đúng tên lúc đặt đơn..." style="font-size:16px"></div>
+      <p id="trackLoginError" class="error hidden"></p>
+      <button id="trackLoginSubmit" type="submit" style="width:100%;margin-top:14px;background:#f3e9b8!important;border-color:var(--yellowLine)!important">Vào cổng theo dõi</button>
+      <button type="button" onclick="closeTrackLoginModal()" style="width:100%;margin-top:8px">Quay lại</button>
+    </form>
+  </div>
+</div>
+
+<div id="adminLoginModal" class="modal hidden">
+  <div class="modal-card small">
+    <div class="login-title">
+      <img class="login-art" src="https://i.pinimg.com/736x/ed/d3/1d/edd31d6806f3499daae289b899691909.jpg" alt="Chủ shop">
+      <h2>Đăng nhập chủ shop</h2><p>Đăng nhập để xem và quản lý đơn hàng</p>
+    </div>
+    <form onsubmit="submitAdminLogin(event)">
+      <div class="field"><label>Email Chủ shop</label><input id="adminLoginEmail" type="email" value="lylee1907@gmail.com" readonly></div>
+      <div class="field" style="margin-top:12px"><label for="adminLoginPassword">Mật khẩu</label><input id="adminLoginPassword" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu Firebase" style="font-size:16px"></div>
+      <p id="adminLoginError" class="error hidden"></p>
+      <button id="adminLoginSubmit" type="submit" style="width:100%;margin-top:14px">Đăng nhập</button>
+      <button type="button" onclick="closeAdminLoginModal()" style="width:100%;margin-top:8px">Quay lại</button>
+    </form>
+  </div>
+</div>
+
+<div id="changePasswordModal" class="modal hidden">
+  <div class="modal-card small">
+    <h2 style="font-size:19px;font-weight:700;color:#536a78">Đổi mật khẩu chủ shop</h2>
+    <p style="font-size:12px;color:#827a82">Mật khẩu mới sẽ dùng chung trên tất cả thiết bị.</p>
+    <form onsubmit="submitPasswordChange(event)">
+      <div class="field"><label for="currentAdminPassword">Mật khẩu hiện tại</label><input id="currentAdminPassword" type="password" required style="font-size:16px"></div>
+      <div class="field" style="margin-top:10px"><label for="newAdminPassword">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="newAdminPassword" type="password" required minlength="6" style="font-size:16px"></div>
+      <div class="field" style="margin-top:10px"><label for="confirmAdminPassword">Nhập lại mật khẩu mới</label><input id="confirmAdminPassword" type="password" required minlength="6" style="font-size:16px"></div>
+      <p id="changePasswordError" class="error hidden"></p>
+      <button id="changePasswordSubmit" type="submit" style="width:100%;margin-top:14px">Cập nhật mật khẩu</button>
+      <button type="button" onclick="closeChangePasswordModal()" style="width:100%;margin-top:8px">Hủy</button>
+    </form>
+  </div>
+</div>
+
+<div id="successModal" class="modal hidden">
+  <div class="modal-card small" style="text-align:center;border-color:#dec4cb">
+    <div style="font-size:34px;color:#8c626e;margin-bottom:8px"><i class="fa-solid fa-circle-check"></i></div>
+    <h2 style="font-size:20px;font-weight:700;color:#8c626e">Gửi đơn thành công!</h2>
+    <p style="font-size:12px;color:#827a82">Mã đơn hàng của bạn (bấm vào mã để chọn):</p>
+    <div id="displayOrderCode" class="success-code"></div>
+    <p style="font-size:12px;color:#827a82;margin-bottom:12px">Để theo dõi đơn: dùng <strong>4 số cuối SĐT + tên nhận hàng</strong> tại cổng Theo dõi.</p>
+    <button type="button" onclick="closeSuccessModal()" style="width:100%">Hoàn tất</button>
+  </div>
+</div>
+
+<div id="adminModal" class="modal hidden">
+  <div class="modal-card wide">
+    <div class="modal-head"><h3>Chi tiết đơn hàng & tính lợi nhuận</h3><button type="button" onclick="closeAdminModal()">&times;</button></div>
+    <form id="adminOrderForm" onsubmit="saveAdminOrder(event)">
+      <input type="hidden" id="editId">
+      <input type="hidden" id="editCreatedAt">
+      <div class="modal-grid">
+        <div class="field"><label for="admCode">Mã đơn / mã hàng</label><input id="admCode" required></div>
+        <div class="field"><label for="admStatus">Trạng thái đơn</label><select id="admStatus"><option>Mới tạo</option><option>Đã đặt TQ</option><option>Đang về VN</option><option>Đã giao</option><option>Đã hủy</option></select></div>
+        <div class="field"><label for="admName">Tên nhận hàng</label><input id="admName" required></div>
+        <div class="field"><label for="admPhone">Số điện thoại</label><input id="admPhone"></div>
+        <div class="field field-full"><label for="admAddress">Địa chỉ</label><textarea id="admAddress" rows="2"></textarea></div>
+        <div class="field field-full"><label for="admProduct">Sản phẩm</label><input id="admProduct" required></div>
+        <div class="field"><label for="admWarehouse">Kho</label><input id="admWarehouse" placeholder="Kho Hà Nội / Kho TQ"></div>
+        <div class="field"><label for="admOrderNote">Ghi chú đơn hàng</label><input id="admOrderNote"></div>
+        <div class="field"><label for="admFbLink">Link Facebook</label><input id="admFbLink" placeholder="https://facebook.com/..."></div>
+        <div class="field"><label for="admPaymentType">Tình trạng thanh toán</label><select id="admPaymentType"><option value="">-- Chọn --</option><option value="Đã cọc">Đã cọc</option><option value="Đã CK full">Đã chuyển khoản full</option><option value="Chưa thanh toán">Chưa thanh toán</option></select></div>
+        <div class="field field-full"><label for="admBillCk">Link / ghi chú Bill CK</label><input id="admBillCk" placeholder="Link ảnh bill hoặc ghi chú..."></div>
+        <div class="field"><label for="admTransferredAmount">Số tiền đã CK (VNĐ)</label><input type="number" id="admTransferredAmount" value="0"></div>
+        <div class="field"><label for="admTrackingStatus">Lộ trình về kho</label><select id="admTrackingStatus"><option value="">-- Chưa cập nhật --</option><option>Đang vận chuyển tới kho Trung</option><option>Đã tới kho Trung</option><option>Đang chuyển tới kho Việt Nam</option><option>Tới kho VN</option><option>Đang vận chuyển tới nhà seller</option><option>Đang cbi phát hàng</option></select></div>
+        <div class="field field-full"><label for="admTrackingNumber">Mã vận đơn (MVD)</label><input id="admTrackingNumber" placeholder="Nhập mã vận đơn..."></div>
+        <div class="field"><label for="admCostYuan">Giá gốc (¥)</label><input type="number" step="0.01" id="admCostYuan" required oninput="calcPreview()"></div>
+        <div class="field"><label for="admWeight">Cân nặng (kg)</label><input type="number" step="0.01" id="admWeight" required oninput="calcPreview()"></div>
+        <div class="field"><label for="admSellPrice">Giá bán (VNĐ)</label><input type="number" id="admSellPrice" required oninput="calcPreview()"></div>
+        <div class="field"><label for="admExtra">Phụ phí khác (VNĐ)</label><input type="number" id="admExtra" value="0" oninput="calcPreview()"></div>
+        <div class="field field-full" style="background:#f1f6f8;padding:12px;border:1px solid #c4d5dd"><label>Lợi nhuận dự kiến</label><strong id="admPreviewProfit">0 đ</strong></div>
+      </div>
+      <div class="modal-actions"><button type="button" onclick="closeAdminModal()">Hủy</button><button id="saveOrderButton" type="submit" class="primary">Lưu lại</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card small">
+    <div class="modal-head"><h3>Cài đặt tỷ giá & cước</h3><button type="button" onclick="closeSettingsModal()">&times;</button></div>
+    <div class="field"><label for="setRate">Tỷ giá nhân dân tệ (1¥ = ? VNĐ)</label><input type="number" id="setRate"></div>
+    <div class="field" style="margin-top:12px"><label for="setShipping">Cước cân Trung - Việt (VNĐ / kg)</label><input type="number" id="setShipping"></div>
+    <div class="modal-actions"><button type="button" onclick="closeSettingsModal()">Đóng</button><button type="button" onclick="saveSettings()" class="primary">Lưu cài đặt</button></div>
+  </div>
+</div>
 
 <script>
 window.firebaseCloudReady=new Promise(r=>{window.resolveFirebaseCloud=r});
@@ -28,13 +718,13 @@ try{const s=sessionStorage.getItem('track_user');if(s)currentTrackUser=JSON.pars
 function el(id){return document.getElementById(id)}
 function formatCurrency(v){return new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(Number(v)||0).replace('₫','đ')}
 function formatOrderTime(order){
-  if(order.createdAt){
+  if(order&&order.createdAt){
     const d=new Date(Number(order.createdAt)||order.createdAt);
     if(!Number.isNaN(d.getTime())){
       return d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
     }
   }
-  const m=String(order.id||'').match(/^order_(\d{10,})_/);
+  const m=String(order&&order.id||'').match(/^order_(\d{10,})_/);
   if(m){
     const d=new Date(Number(m[1]));
     if(!Number.isNaN(d.getTime())){
@@ -46,13 +736,12 @@ function formatOrderTime(order){
 function setSyncStatus(m,e=false){const n=el('syncStatus');if(n){n.textContent=m;n.style.color=e?'#90616a':'#58745e'}}
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function escapeJS(v){return String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
-function showModal(id){el(id).classList.remove('hidden')}
-function hideModal(id){el(id).classList.add('hidden')}
+function showModal(id){const n=el(id);if(n)n.classList.remove('hidden')}
+function hideModal(id){const n=el(id);if(n)n.classList.add('hidden')}
 function toTitleCase(s){return String(s||'').trim().toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}
 function normalizeName(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function last4Phone(p){return String(p||'').replace(/\D/g,'').slice(-4)}
 
-/* Khử trùng theo mã đơn (code) hoặc id để không bao giờ hiện 2 dòng giống nhau */
 function dedupeOrdersList(list){
   const map=new Map();
   (Array.isArray(list)?list:[]).forEach(item=>{
@@ -85,7 +774,6 @@ function removeLocalOrder(id){
   updateDashboard();
 }
 
-/* Khởi tạo hiệu ứng tuyết rơi nhẹ */
 (function initSnowEffect(){
   const layer=el('snowLayer');
   if(!layer)return;
@@ -136,6 +824,7 @@ function isCustomerFacingScreen(){
 
 function renderFloatingNotice(){
   const box=el('floatingNotice');
+  if(!box)return;
   const reopenBtn=el('reopenNoticeBtn');
   const subBtns=document.querySelectorAll('.reopen-notice-sub');
   const hasContent=announcement&&announcement.enabled&&String(announcement.content||'').trim().length>0;
@@ -277,7 +966,9 @@ function backToHome(){
   el('trackPortal').classList.add('hidden');
   el('adminPortal').classList.add('hidden');
   renderFloatingNotice();
-  if(window.firebaseCloud)window.firebaseCloud.logoutAdmin().catch(console.error);
+  if(window.firebaseCloud&&window.firebaseCloud.logoutAdmin){
+    window.firebaseCloud.logoutAdmin().catch(console.error);
+  }
 }
 
 function openCustomerPortal(){
@@ -615,6 +1306,7 @@ function statusClass(status){return({'Mới tạo':'status-new','Đã đặt TQ'
 
 function renderAdminOrders(list=orders){
   const tbody=el('adminOrderTable');
+  if(!tbody)return;
   tbody.innerHTML='';
   el('adminEmpty').classList.toggle('hidden',list.length!==0);
   list.forEach(order=>{
@@ -977,7 +1669,6 @@ async function startLiveSync(){
     console.warn('Init settings:',e);
   }
 
-  /* Chỉ đọc nguồn chuẩn từ Firestore orders, không đẩy ngược localStorage cũ khi đăng nhập lại */
   stopOrdersListener=onSnapshot(collection(db,'orders'),snapshot=>{
     const list=snapshot.docs.map(item=>normalizeOrder(item.data(),item.id));
     list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||b.id.localeCompare(a.id));
@@ -998,112 +1689,3 @@ async function login(password){
   if(email!==ADMIN_EMAIL.toLowerCase()){
     await signOut(auth);
     throw new Error('Tài khoản không phải Chủ shop.');
-  }
-  await startLiveSync();
-}
-
-async function logoutAdmin(){
-  if(stopOrdersListener){stopOrdersListener();stopOrdersListener=null}
-  if(stopSettingsListener){stopSettingsListener();stopSettingsListener=null}
-  if(auth.currentUser)await signOut(auth);
-}
-
-async function createOrder(order){
-  const id=newDocId();
-  const payload=normalizeOrder({...order,createdAt:Number(order.createdAt)||Date.now()},id);
-  const batch=writeBatch(db);
-  batch.set(doc(db,'orders',id),payload);
-  batch.set(doc(db,'public_tracking',id),toPublicTrackingPayload(payload));
-  await batch.commit();
-  return id;
-}
-
-async function saveOrder(order){
-  const codeUpper=String(order.code||'').trim().toUpperCase();
-  let docId=String(order.id||'').trim();
-  /* Nếu đã có đơn cùng mã code trên Firestore thì cập nhật đúng doc đó, không tạo thêm bản trùng */
-  if(codeUpper){
-    const qExisting=query(collection(db,'orders'),where('code','==',codeUpper));
-    const snapExisting=await getDocs(qExisting);
-    if(!snapExisting.empty){
-      docId=snapExisting.docs[0].id;
-    }
-  }
-  if(!docId)docId=newDocId();
-  const payload=normalizeOrder({...order,code:codeUpper,createdAt:Number(order.createdAt)||Date.now()},docId);
-  const batch=writeBatch(db);
-  batch.set(doc(db,'orders',docId),payload);
-  batch.set(doc(db,'public_tracking',docId),toPublicTrackingPayload(payload));
-  await batch.commit();
-  return docId;
-}
-
-async function removeOrder(id){
-  const docId=String(id);
-  const batch=writeBatch(db);
-  batch.delete(doc(db,'orders',docId));
-  batch.delete(doc(db,'public_tracking',docId));
-  await batch.commit();
-}
-
-async function saveSettings(value){
-  await setDoc(doc(db,'settings','main'),{rate:Number(value.rate)||3500,shippingRate:Number(value.shippingRate)||25000});
-}
-
-async function saveAnnouncement(value){
-  await setDoc(doc(db,'settings','announcement'),{
-    enabled:Boolean(value.enabled),
-    side:value.side==='left'?'left':'right',
-    title:String(value.title||'Thông báo từ shop'),
-    content:String(value.content||'')
-  });
-}
-
-async function getPublicOrderByCode(code){
-  const upper=String(code||'').trim().toUpperCase();
-  if(!upper)return null;
-  const qPub=query(collection(db,'public_tracking'),where('code','==',upper));
-  const snap=await getDocs(qPub);
-  if(snap.empty)return null;
-  const d=snap.docs[0];
-  return{id:d.id,...d.data()};
-}
-
-async function getPublicOrdersByNameAndPhone4(name,phone4){
-  const normalizedTarget=normName(name);
-  const targetPhone4=String(phone4||'').trim();
-  if(!normalizedTarget||targetPhone4.length!==4)return[];
-  const qPub=query(collection(db,'public_tracking'),where('phoneLast4','==',targetPhone4));
-  const snap=await getDocs(qPub);
-  return snap.docs
-    .map(d=>({id:d.id,...d.data()}))
-    .filter(o=>(o.customerNameNormalized||normName(o.customerName))===normalizedTarget);
-}
-
-async function changePassword(current,newPass){
-  let user=auth.currentUser;
-  if(!user){
-    const result=await signInWithEmailAndPassword(auth,ADMIN_EMAIL,current);
-    user=result.user;
-  }else{
-    const credential=EmailAuthProvider.credential(ADMIN_EMAIL,current);
-    await reauthenticateWithCredential(user,credential);
-  }
-  await updatePassword(user,newPass);
-  await logoutAdmin();
-}
-
-window.firebaseCloud={
-  login,
-  logoutAdmin,
-  createOrder,
-  saveOrder,
-  deleteOrder:removeOrder,
-  saveSettings,
-  saveAnnouncement,
-  changePassword,
-  getPublicOrderByCode,
-  getPublicOrdersByNameAndPhone4
-};
-if(window.resolveFirebaseCloud)window.resolveFirebaseCloud();
-</script>
