@@ -35,7 +35,31 @@ label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:#786b
 h1,h2,h3,p{margin-top:0}
 .page{min-height:100vh;background:var(--page);padding:24px 14px 48px}
 
-/* Màn hình lưu ý đầu trang bằng banner ảnh 2000x1100 */
+/* Hiệu ứng tuyết rơi nhẹ nhàng (không cản chuột/cảm ứng) */
+#snowLayer{
+  position:fixed;
+  inset:0;
+  z-index:110;
+  pointer-events:none;
+  overflow:hidden;
+}
+.snowflake{
+  position:absolute;
+  top:-20px;
+  color:#ffffff;
+  opacity:.82;
+  user-select:none;
+  animation-name:snowFall;
+  animation-timing-function:linear;
+  animation-iteration-count:infinite;
+}
+@keyframes snowFall{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(var(--drift,18px),50vh,0) rotate(180deg)}
+  100%{transform:translate3d(0,104vh,0) rotate(360deg)}
+}
+
+/* Màn hình lưu ý đầu trang: phóng to bảng banner & chỉ bấm nút Start */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -44,11 +68,11 @@ h1,h2,h3,p{margin-top:0}
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:16px;
+  padding:14px;
   overflow-y:auto;
 }
 .welcome-banner-wrap{
-  width:min(760px, 96vw);
+  width:min(1020px, 96vw);
   margin:auto;
   text-align:center;
 }
@@ -56,10 +80,9 @@ h1,h2,h3,p{margin-top:0}
   width:100%;
   height:auto;
   display:block;
-  cursor:pointer;
-  transition:transform .16s ease;
+  user-select:none;
+  pointer-events:none;
 }
-.welcome-banner-img:hover{transform:scale(1.01)}
 .welcome-banner-actions{
   margin-top:14px;
   display:flex;
@@ -75,7 +98,7 @@ h1,h2,h3,p{margin-top:0}
   cursor:pointer;
 }
 .btn-img-confirm img{
-  width:clamp(140px, 30vw, 185px);
+  width:clamp(145px, 30vw, 195px);
   height:auto;
   display:block;
   transition:transform .14s ease;
@@ -83,7 +106,7 @@ h1,h2,h3,p{margin-top:0}
 .btn-img-confirm:hover img{transform:scale(1.04)}
 .btn-img-confirm:active img{transform:scale(.96)}
 
-/* Khung thông báo nổi có thể kéo thả (di chuyển tự do) */
+/* Khung thông báo nổi có thể kéo thả (chỉ hiện ở trang chính & các trang khách hàng) */
 #floatingNotice{
   position:fixed;
   top:84px;
@@ -273,24 +296,26 @@ td .sub{font-size:11px;color:#827a82;margin-top:4px;line-height:1.5}
 </style>
 </head>
 <body>
-<!-- Màn hình lưu ý đầu trang -->
+<!-- Lớp tuyết rơi nhẹ nhàng -->
+<div id="snowLayer" aria-hidden="true"></div>
+
+<!-- Màn hình lưu ý đầu trang: phóng to bảng, chỉ bấm nút Start -->
 <div id="welcomeScreen">
   <div class="welcome-banner-wrap">
     <img
       class="welcome-banner-img"
       src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmcf38d08M4cY_Q70UVi8PH1n_FT-bRvDXZMZaoAw0ka8D3G4VgDAGlMh9F4oskFqs3Dr-BdruL7G1mJ4Y0HhKV_EF8X9X9ejsnvjquBUnLOiD-IvUmOTmLIZR1DQyWNadXPziS4u_2I3BhxbC2RjHnaPmpaYGBzLnRWtglYCdH4J6nTL2s58zGMwjjkdu/s1600/Untitled%20(2000%20x%201100%20px)%20(1)%20(1).png"
       alt="Lưu ý nên đọc"
-      onclick="closeWelcome()"
     >
     <div class="welcome-banner-actions">
-      <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Đã đọc">
+      <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Bắt đầu">
         <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjBpu8rpaiSmsQSJdDvfveu1AS5kWeANC_Swi5XT8Fp6xXJo600HgW-FW0jEd2toqPxipLxZTjyWUDSx7ctTCkTKyt_yKttDBYafx8Ux2EVKun35c6Ftff9qjTx6FGjY8Ug58nBySju92pSA0yRGEOtPVoap4Xz-4FGJmkJ37lUJJji-k3yYX0I02d-3A3P/s320/bb157e8bf0760fff7dd97bd1dc2a0585.png" alt="Start">
       </button>
     </div>
   </div>
 </div>
 
-<!-- Khung thông báo nổi kéo thả tự do -->
+<!-- Khung thông báo nổi kéo thả tự do (chỉ hiện ở trang chính & các trang khách hàng) -->
 <aside id="floatingNotice" class="hidden" aria-label="Thông báo từ shop">
   <div id="noticeDragHandle" class="notice-header" title="Giữ và kéo để di chuyển khung thông báo">
     <div class="notice-title-bar">
@@ -347,7 +372,10 @@ td .sub{font-size:11px;color:#827a82;margin-top:4px;line-height:1.5}
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand"><div class="brand-icon"><i class="fa-solid fa-bag-shopping"></i></div><h1>Góc đặt hàng khách hàng</h1></div>
-      <button type="button" onclick="backToHome()"><i class="fa-solid fa-house"></i> Trang chủ</button>
+      <div class="top-actions">
+        <button type="button" class="reopen-notice-sub hidden" onclick="reopenFloatingNotice()"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+        <button type="button" onclick="backToHome()"><i class="fa-solid fa-house"></i> Trang chủ</button>
+      </div>
     </div>
   </header>
   <main class="content">
@@ -378,7 +406,10 @@ td .sub{font-size:11px;color:#827a82;margin-top:4px;line-height:1.5}
         <div class="brand-icon" style="background:var(--yellow);color:#8a7a3a"><i class="fa-solid fa-truck"></i></div>
         <div><h1 style="color:#8a7a3a">Theo dõi đơn hàng</h1><p id="trackWelcomeUser">Cổng tra cứu cho khách hàng</p></div>
       </div>
-      <button type="button" onclick="backToHome()"><i class="fa-solid fa-house"></i> Trang chủ</button>
+      <div class="top-actions">
+        <button type="button" class="reopen-notice-sub hidden" onclick="reopenFloatingNotice()"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+        <button type="button" onclick="backToHome()"><i class="fa-solid fa-house"></i> Trang chủ</button>
+      </div>
     </div>
   </header>
   <main class="content">
@@ -474,7 +505,7 @@ td .sub{font-size:11px;color:#827a82;margin-top:4px;line-height:1.5}
     <div class="field">
       <label for="annEnabled">Trạng thái hiển thị</label>
       <select id="annEnabled">
-        <option value="true">Bật (hiển thị cho khách & quản trị)</option>
+        <option value="true">Bật (hiển thị ở trang chính & trang khách hàng)</option>
         <option value="false">Tắt (ẩn khung thông báo)</option>
       </select>
     </div>
@@ -625,6 +656,30 @@ function toTitleCase(s){return String(s||'').trim().toLowerCase().split(/\s+/).m
 function normalizeName(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function last4Phone(p){return String(p||'').replace(/\D/g,'').slice(-4)}
 
+/* Khởi tạo hiệu ứng tuyết rơi nhẹ */
+(function initSnowEffect(){
+  const layer=el('snowLayer');
+  if(!layer)return;
+  const count=26;
+  const symbols=['❄','•','❅','·'];
+  for(let i=0;i<count;i++){
+    const flake=document.createElement('span');
+    flake.className='snowflake';
+    flake.textContent=symbols[i%symbols.length];
+    const left=Math.random()*100;
+    const size=10+Math.random()*9;
+    const duration=9+Math.random()*10;
+    const delay=-Math.random()*16;
+    const drift=(Math.random()*36-18).toFixed(1)+'px';
+    flake.style.left=left+'vw';
+    flake.style.fontSize=size+'px';
+    flake.style.animationDuration=duration+'s';
+    flake.style.animationDelay=delay+'s';
+    flake.style.setProperty('--drift',drift);
+    layer.appendChild(flake);
+  }
+})();
+
 function closeWelcome(){
   el('welcomeScreen').classList.add('hidden');
   el('roleSelectScreen').classList.remove('hidden');
@@ -633,24 +688,39 @@ function closeWelcome(){
 }
 function reopenWelcome(){
   el('welcomeScreen').classList.remove('hidden');
-  el('floatingNotice').classList.add('hidden');
+  renderFloatingNotice();
 }
 if(sessionStorage.getItem('welcome_read')==='1'){
   el('welcomeScreen').classList.add('hidden');
   el('roleSelectScreen').classList.remove('hidden');
 }
 
-/* Quản lý & Kéo thả khung thông báo nổi */
+/* Quản lý & Kéo thả khung thông báo nổi (chỉ hiện ở trang chính & các trang khách hàng) */
+function isCustomerFacingScreen(){
+  const welcomeVisible=!el('welcomeScreen').classList.contains('hidden');
+  const adminVisible=!el('adminPortal').classList.contains('hidden');
+  if(welcomeVisible||adminVisible)return false;
+  const homeVisible=!el('roleSelectScreen').classList.contains('hidden');
+  const cusVisible=!el('customerPortal').classList.contains('hidden');
+  const trackVisible=!el('trackPortal').classList.contains('hidden');
+  return homeVisible||cusVisible||trackVisible;
+}
+
 function renderFloatingNotice(){
   const box=el('floatingNotice');
   const reopenBtn=el('reopenNoticeBtn');
-  const welcomeVisible=!el('welcomeScreen').classList.contains('hidden');
+  const subBtns=document.querySelectorAll('.reopen-notice-sub');
   const hasContent=announcement&&announcement.enabled&&String(announcement.content||'').trim().length>0;
+  const canShowOnCurrentPage=isCustomerFacingScreen();
 
   if(reopenBtn){
     reopenBtn.classList.toggle('hidden',!(hasContent&&noticeDismissed));
   }
-  if(!hasContent||noticeDismissed||welcomeVisible){
+  subBtns.forEach(btn=>{
+    btn.classList.toggle('hidden',!(hasContent&&noticeDismissed));
+  });
+
+  if(!hasContent||noticeDismissed||!canShowOnCurrentPage){
     box.classList.add('hidden');
     return;
   }
@@ -787,6 +857,7 @@ function backToHome(){
   el('customerPortal').classList.add('hidden');
   el('trackPortal').classList.add('hidden');
   el('adminPortal').classList.add('hidden');
+  renderFloatingNotice();
   if(window.firebaseCloud)window.firebaseCloud.logoutAdmin().catch(console.error);
 }
 
@@ -795,6 +866,7 @@ function openCustomerPortal(){
   el('trackPortal').classList.add('hidden');
   el('adminPortal').classList.add('hidden');
   el('customerPortal').classList.remove('hidden');
+  renderFloatingNotice();
 }
 
 function openTrackPortal(){
@@ -806,6 +878,7 @@ function openTrackPortal(){
     el('trackWelcomeUser').textContent=`Xin chào, ${currentTrackUser.name} (***${currentTrackUser.phone4})`;
   }
   renderUserOrderChips();
+  renderFloatingNotice();
 }
 
 function renderUserOrderChips(){
@@ -920,6 +993,7 @@ async function submitAdminLogin(event){
     el('customerPortal').classList.add('hidden');
     el('trackPortal').classList.add('hidden');
     el('adminPortal').classList.remove('hidden');
+    renderFloatingNotice();
     initAdmin();
     setSyncStatus('Đang kết nối và đồng bộ với Firebase...');
   }catch(e){
