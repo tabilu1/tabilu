@@ -63,7 +63,7 @@ h1,h2,h3,p{margin-top:0}
   100%{transform:translate3d(0,104vh,0) rotate(360deg)}
 }
 
-/* Màn hình đầu trang pixel 2000s màu xanh (cố định, không kéo/không đóng) */
+/* Màn hình đầu trang pixel màu xanh (cố định, không kéo/không đóng) */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -135,10 +135,10 @@ h1,h2,h3,p{margin-top:0}
   border-top:2px dashed #8cb6d1;
   padding:7px 14px;
   font-size:11px;
-  font-weight:600;
+  font-weight:700;
   color:#436d87;
   display:flex;
-  justify-content:space-between;
+  justify-content:flex-end;
   gap:8px;
 }
 .welcome-banner-actions{
@@ -397,7 +397,7 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
       <div id="welcomeBoxContent" class="welcome-pixel-body">Vui lòng đọc kỹ lưu ý đặt hàng &amp; quy định của shop trước khi bắt đầu.
 Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.</div>
       <div class="welcome-pixel-strip">
-        <span>READ BEFORE CLICK</span>
+        <span>ĐỌC TRƯỚC KHI MUA</span>
       </div>
     </div>
     <div class="welcome-banner-actions">
@@ -633,7 +633,7 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
   <div class="modal-card">
     <div class="modal-head"><h3><i class="fa-solid fa-bullhorn"></i> Cài đặt lưu ý đầu trang & thông báo nổi</h3><button type="button" onclick="closeAnnouncementModal()">&times;</button></div>
     <div class="field">
-      <label for="annWelcomeTitle">Tiêu đề khung lưu ý đầu trang (màu xanh 2000s)</label>
+      <label for="annWelcomeTitle">Tiêu đề khung lưu ý đầu trang (màu xanh)</label>
       <input id="annWelcomeTitle" maxlength="70" placeholder="Ví dụ: LƯU Ý NÊN ĐỌC • TABILU.SYS">
     </div>
     <div class="field" style="margin-top:12px">
