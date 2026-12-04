@@ -284,8 +284,12 @@ thead{background:#e6eef2;color:#536a78}
 th,td{padding:8px 8px;border-bottom:1px solid #e8e2e5;vertical-align:top}
 th{font-size:10.5px;white-space:nowrap}
 tbody tr:hover{background:#f8f5f3}
-td .sub{font-size:10.5px;color:#827a82;margin-top:2px;line-height:1.35}
+td .sub{font-size:10.5px;color:#827a82;margin-top:2px;line-height:1.35;word-break:break-word}
 td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px solid #e4d8de;display:inline-block;padding:1px 5px;border-radius:2px;margin-top:2px}
+.ext-link{color:#4b6a7c;text-decoration:underline;font-weight:600;word-break:break-all}
+.ext-link:hover{color:#29495e}
+.pay-badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:2px;background:#f7f1f4;border:1px solid #e2d4da;color:#785562;margin-bottom:3px}
+.money-highlight{font-size:12px;font-weight:700;color:#3d5c3d;margin-top:2px}
 .number{text-align:right;white-space:nowrap}
 .status{display:inline-block;padding:4px 7px;font-size:10.5px;border:1px solid #ddd;border-radius:2px;white-space:nowrap}
 .status-new{background:#f6e7ea;border-color:#dec4cb}
@@ -298,7 +302,7 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 .actions .delete{background:var(--red)!important;border-color:#dfc3c9!important}
 .empty{text-align:center;padding:32px;color:#827a82}
 
-.milestone-checks{display:flex;flex-wrap:wrap;gap:4px;min-width:200px}
+.milestone-checks{display:flex;flex-wrap:wrap;gap:4px;min-width:190px}
 .milestone-pill{
   display:inline-flex;
   align-items:center;
@@ -562,7 +566,7 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
     </div>
 
     <div class="toolbar">
-      <div class="toolbar-left"><input id="searchInput" type="search" oninput="filterOrders()" placeholder="Tìm mã đơn, tên, SĐT, sản phẩm, kho, MVD..."></div>
+      <div class="toolbar-left"><input id="searchInput" type="search" oninput="filterOrders()" placeholder="Tìm mã đơn, tên, SĐT, sản phẩm, kho, MVD, FB, Bill..."></div>
       <div class="toolbar-right">
         <select id="statusFilter" onchange="filterOrders()" style="width:auto;min-width:155px">
           <option value="">Tất cả trạng thái</option>
@@ -606,7 +610,7 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
     <div id="adminRouteSection" class="hidden">
       <div class="section-block-head route-head">
         <h2>Phần 2 • Tick lộ trình & cập nhật mã vận đơn (MVD)</h2>
-        <span>Tick mốc lộ trình hoặc nhập MVD rồi bấm "Lưu" để khách tra cứu thấy ngay</span>
+        <span>Xem nhanh Link FB, Link bill CK & số tiền khách điền, tick mốc lộ trình hoặc nhập MVD rồi bấm "Lưu"</span>
       </div>
       <div class="table-panel" style="border-color:var(--yellowLine)">
         <div class="table-scroll">
@@ -614,6 +618,7 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
             <thead><tr>
               <th>Mã đơn / thời gian điền</th>
               <th>Khách & sản phẩm</th>
+              <th>Link FB / Bill CK / Tiền khách</th>
               <th>Tick mốc lộ trình về kho</th>
               <th>Mốc hiện tại</th>
               <th>Mã vận đơn (MVD)</th>
@@ -795,6 +800,15 @@ try{const s=sessionStorage.getItem('track_user');if(s)currentTrackUser=JSON.pars
 
 function el(id){return document.getElementById(id)}
 function formatCurrency(v){return new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(Number(v)||0).replace('₫','đ')}
+function isHttpUrl(val){return /^https?:\/\/\S+/i.test(String(val||'').trim())}
+function renderLinkOrText(val,labelText){
+  const raw=String(val||'').trim();
+  if(!raw)return '';
+  if(isHttpUrl(raw)){
+    return `<a class="ext-link" href="${escapeHTML(raw)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-up-right-from-square"></i> ${escapeHTML(labelText||raw)}</a>`;
+  }
+  return escapeHTML(raw);
+}
 function formatOrderTime(order){
   if(order&&order.createdAt){
     const d=new Date(Number(order.createdAt)||order.createdAt);
@@ -1420,7 +1434,7 @@ function renderAdminOrders(list=orders){
     const yuanVnd=(Number(order.costYuan)||0)*settings.rate,ship=(Number(order.weightKg)||0)*settings.shippingRate,profit=getProfit(order);
     const createdStr=formatOrderTime(order);
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td><td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.customerPhone||'Chưa có SĐT')}</div></td><td>${escapeHTML(order.productName)}<div class="sub">${escapeHTML(order.customerAddress||'')}</div>${order.orderNote?`<div class="sub">Note: ${escapeHTML(order.orderNote)}</div>`:''}</td><td><div class="sub">${escapeHTML(order.paymentType||'—')}</div>${order.fbLink?`<div class="sub"><a href="${escapeHTML(order.fbLink)}" target="_blank" rel="noopener" style="color:#536a78">FB</a></div>`:''}${order.billCk?`<div class="sub">Bill: ${escapeHTML(order.billCk)}</div>`:''}${order.transferredAmount?`<div class="sub">Đã CK: ${formatCurrency(order.transferredAmount)}</div>`:''}</td><td class="number">${Number(order.costYuan)||0} ¥<div class="sub">~ ${formatCurrency(yuanVnd)}</div></td><td class="number">${Number(order.weightKg)||0} kg<div class="sub">Cước: ${formatCurrency(ship)}</div></td><td class="number"><strong>${formatCurrency(order.sellPriceVnd)}</strong><div class="sub">Lãi: ${formatCurrency(profit)}</div></td><td>${escapeHTML(order.warehouse||'—')}${order.trackingStatus?`<div class="sub">${escapeHTML(order.trackingStatus)}</div>`:''}</td><td>${escapeHTML(order.trackingNumber||'—')}</td><td><span class="status ${statusClass(order.status)}">${escapeHTML(order.status||'Mới tạo')}</span></td><td><div class="actions"><button type="button" title="Sửa" onclick="openAdminModal('${escapeJS(order.id)}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="delete" title="Xóa" onclick="deleteOrder('${escapeJS(order.id)}')"><i class="fa-solid fa-trash"></i></button></div></td>`;
+    tr.innerHTML=`<td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td><td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.customerPhone||'Chưa có SĐT')}</div></td><td>${escapeHTML(order.productName)}<div class="sub">${escapeHTML(order.customerAddress||'')}</div>${order.orderNote?`<div class="sub">Note: ${escapeHTML(order.orderNote)}</div>`:''}</td><td>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}${order.fbLink?`<div class="sub">FB: ${renderLinkOrText(order.fbLink,'Mở Facebook')}</div>`:''}${order.billCk?`<div class="sub">Bill: ${renderLinkOrText(order.billCk,'Xem Bill CK')}</div>`:''}<div class="money-highlight">Tiền CK: ${formatCurrency(order.transferredAmount||0)}</div></td><td class="number">${Number(order.costYuan)||0} ¥<div class="sub">~ ${formatCurrency(yuanVnd)}</div></td><td class="number">${Number(order.weightKg)||0} kg<div class="sub">Cước: ${formatCurrency(ship)}</div></td><td class="number"><strong>${formatCurrency(order.sellPriceVnd)}</strong><div class="sub">Lãi: ${formatCurrency(profit)}</div></td><td>${escapeHTML(order.warehouse||'—')}${order.trackingStatus?`<div class="sub">${escapeHTML(order.trackingStatus)}</div>`:''}</td><td>${escapeHTML(order.trackingNumber||'—')}</td><td><span class="status ${statusClass(order.status)}">${escapeHTML(order.status||'Mới tạo')}</span></td><td><div class="actions"><button type="button" title="Sửa" onclick="openAdminModal('${escapeJS(order.id)}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="delete" title="Xóa" onclick="deleteOrder('${escapeJS(order.id)}')"><i class="fa-solid fa-trash"></i></button></div></td>`;
     tbody.appendChild(tr);
   });
   renderAdminRouteTable(list);
@@ -1444,16 +1458,25 @@ function renderAdminRouteTable(list=orders){
 
     const selectOptions=['<option value="">-- Chưa cập nhật --</option>',...TRACKING_STATUSES.map(st=>`<option value="${escapeHTML(st)}" ${order.trackingStatus===st?'selected':''}>${escapeHTML(st)}</option>`)].join('');
 
+    const fbHtml=order.fbLink
+      ? `<div class="sub"><i class="fa-brands fa-facebook"></i> FB: ${renderLinkOrText(order.fbLink,'Link Facebook')}</div>`
+      : `<div class="sub">FB: —</div>`;
+    const billHtml=order.billCk
+      ? `<div class="sub"><i class="fa-solid fa-receipt"></i> Bill CK: ${renderLinkOrText(order.billCk,'Link Bill CK')}</div>`
+      : `<div class="sub">Bill CK: —</div>`;
+    const payHtml=`<div class="money-highlight"><i class="fa-solid fa-coins"></i> Tiền khách điền: ${formatCurrency(order.transferredAmount||0)}</div>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}`;
+
     const tr=document.createElement('tr');
     tr.innerHTML=`
       <td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td>
       <td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.productName)}</div></td>
+      <td>${fbHtml}${billHtml}${payHtml}</td>
       <td><div class="milestone-checks" id="checks_${escapeHTML(order.id)}">${checksHtml}</div></td>
       <td><select class="inline-input" id="routeSelect_${escapeHTML(order.id)}" onchange="onRouteSelectChange('${escapeJS(order.id)}',this.value)">${selectOptions}</select></td>
       <td><input class="inline-input" id="mvdInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumber||'')}" placeholder="Nhập mã vận đơn..."></td>
       <td>
         <input class="inline-input" style="margin-bottom:4px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(order.warehouse||'')}" placeholder="Kho...">
-        <input class="inline-input" type="number" id="ckInput_${escapeHTML(order.id)}" value="${Number(order.transferredAmount)||0}" placeholder="Đã CK (đ)">
+        <input class="inline-input" type="number" id="ckInput_${escapeHTML(order.id)}" value="${Number(order.transferredAmount)||0}" placeholder="Số tiền CK (đ)">
       </td>
       <td><button type="button" class="save-route-btn" id="saveRouteBtn_${escapeJS(order.id)}" onclick="saveOrderRouteAndMVD('${escapeJS(order.id)}')"><i class="fa-solid fa-check"></i> Lưu</button></td>
     `;
@@ -1653,7 +1676,7 @@ function filterOrders(){
   const query=(el('searchInput')?.value||'').toLowerCase().trim();
   const status=el('statusFilter')?.value||'';
   const filtered=orders.filter(order=>{
-    const ok=[order.code,order.customerName,order.customerPhone,order.productName,order.orderNote,order.warehouse,order.trackingNumber,order.trackingStatus,order.billCk,formatOrderTime(order)].some(v=>String(v||'').toLowerCase().includes(query));
+    const ok=[order.code,order.customerName,order.customerPhone,order.productName,order.orderNote,order.warehouse,order.trackingNumber,order.trackingStatus,order.fbLink,order.billCk,order.paymentType,String(order.transferredAmount||''),formatOrderTime(order)].some(v=>String(v||'').toLowerCase().includes(query));
     return ok&&(!status||order.status===status);
   });
   renderAdminOrders(filtered);
