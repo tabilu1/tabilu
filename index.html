@@ -59,7 +59,7 @@ h1,h2,h3,p{margin-top:0}
   100%{transform:translate3d(0,104vh,0) rotate(360deg)}
 }
 
-/* Màn hình lưu ý đầu trang: phóng to bảng & chỉ bấm nút Start */
+/* Màn hình lưu ý đầu trang */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -106,7 +106,7 @@ h1,h2,h3,p{margin-top:0}
 .btn-img-confirm:hover img{transform:scale(1.04)}
 .btn-img-confirm:active img{transform:scale(.96)}
 
-/* Khung thông báo nổi kéo thả (chỉ hiện ở trang chính & các trang khách hàng) */
+/* Khung thông báo nổi kéo thả */
 #floatingNotice{
   position:fixed;
   top:84px;
@@ -777,7 +777,7 @@ function removeLocalOrder(id){
 (function initSnowEffect(){
   const layer=el('snowLayer');
   if(!layer)return;
-  const count=26;
+  const count=24;
   const symbols=['❄','•','❅','·'];
   for(let i=0;i<count;i++){
     const flake=document.createElement('span');
@@ -1095,12 +1095,24 @@ function promptAdminLogin(){
   setTimeout(()=>el('adminLoginPassword').focus(),80);
 }
 function closeAdminLoginModal(){hideModal('adminLoginModal')}
+
 async function waitForFirebase(){
-  if(!window.firebaseCloud&&window.firebaseCloudReady){
-    await Promise.race([window.firebaseCloudReady,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Firebase tải quá lâu.')),12000))]);
+  if(window.firebaseCloud)return;
+  if(window.firebaseCloudError){
+    throw new Error('Lỗi kết nối Firebase: '+window.firebaseCloudError);
   }
-  if(!window.firebaseCloud)throw new Error('Firebase chưa tải được.');
+  if(window.firebaseCloudReady){
+    await Promise.race([
+      window.firebaseCloudReady,
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('Không kết nối được máy chủ Firebase. Hãy kiểm tra mạng hoặc tải lại trang (Ctrl + F5).')),20000))
+    ]);
+  }
+  if(window.firebaseCloudError){
+    throw new Error('Lỗi kết nối Firebase: '+window.firebaseCloudError);
+  }
+  if(!window.firebaseCloud)throw new Error('Firebase chưa sẵn sàng.');
 }
+
 async function submitAdminLogin(event){
   event.preventDefault();
   const button=el('adminLoginSubmit'),error=el('adminLoginError');
@@ -1117,7 +1129,7 @@ async function submitAdminLogin(event){
     el('adminPortal').classList.remove('hidden');
     renderFloatingNotice();
     initAdmin();
-    setSyncStatus('Đang kết nối và đồng bộ với Firebase...');
+    setSyncStatus('Đang đồng bộ dữ liệu...');
   }catch(e){
     console.error(e);
     error.textContent=getFriendlyFirebaseError(e);
@@ -1128,6 +1140,7 @@ async function submitAdminLogin(event){
     button.textContent='Đăng nhập';
   }
 }
+
 function changeAdminPasswordPrompt(){
   el('currentAdminPassword').value='';
   el('newAdminPassword').value='';
@@ -1158,13 +1171,14 @@ async function submitPasswordChange(event){
     button.textContent='Cập nhật mật khẩu';
   }
 }
+
 function getFriendlyFirebaseError(error){
   const code=error?.code||'',message=error?.message||'';
   if(['auth/invalid-credential','auth/invalid-login-credentials','auth/wrong-password','auth/user-not-found'].includes(code))return'Email hoặc mật khẩu chưa đúng.';
   if(code==='auth/too-many-requests')return'Có quá nhiều lần thử. Thử lại sau.';
-  if(code==='auth/unauthorized-domain')return'Chưa thêm domain vào Authorized domains.';
+  if(code==='auth/unauthorized-domain')return'Chưa thêm tên miền GitHub Pages vào Firebase -> Authentication -> Settings -> Authorized domains.';
   if(code==='auth/network-request-failed')return'Không kết nối được mạng.';
-  if(code==='permission-denied'||message.toLowerCase().includes('insufficient permissions'))return'Firebase từ chối quyền ('+(code||'permission-denied')+'). Hãy kiểm tra Firestore Rules và bấm Publish.';
+  if(code==='permission-denied'||message.toLowerCase().includes('insufficient permissions'))return'Firebase từ chối quyền ('+(code||'permission-denied')+'). Hãy mở Firestore Rules và bấm Publish.';
   return message||'Có lỗi xảy ra.';
 }
 
@@ -1586,106 +1600,222 @@ function exportCSV(){
 </script>
 
 <script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
-import{getAuth,signInWithEmailAndPassword,signOut,updatePassword,EmailAuthProvider,reauthenticateWithCredential}from'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
-import{getFirestore,collection,doc,setDoc,deleteDoc,getDocs,getDoc,writeBatch,onSnapshot,query,where}from'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
+import{initializeApp}from'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
+import{getAuth,signInWithEmailAndPassword,signOut,updatePassword,EmailAuthProvider,reauthenticateWithCredential}from'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+import{getFirestore,collection,doc,setDoc,deleteDoc,getDocs,getDoc,writeBatch,onSnapshot,query,where}from'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 
-const firebaseConfig={
-  apiKey:'AIzaSyD43HzCQuv2Ja0LEG8m3IEdHqHnHTieDJY',
-  authDomain:'tabilu-bc927.firebaseapp.com',
-  projectId:'tabilu-bc927',
-  storageBucket:'tabilu-bc927.firebasestorage.app',
-  messagingSenderId:'671951652662',
-  appId:'1:671951652662:web:8eb3cfabef2ccf111dd597',
-  measurementId:'G-MYQJL2RYTQ'
-};
-const ADMIN_EMAIL='lylee1907@gmail.com';
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let stopOrdersListener=null,stopSettingsListener=null;
-
-function newDocId(){return'order_'+Date.now().toString().padStart(13,'0')+'_'+Math.random().toString(36).slice(2,9)}
-function normName(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
-function phoneLast4(p){return String(p||'').replace(/\D/g,'').slice(-4)}
-
-function normalizeOrder(raw,id){
-  return{
-    id:String(id||raw.id||newDocId()),
-    createdAt:Number(raw.createdAt)||0,
-    code:String(raw.code||'').trim().toUpperCase(),
-    customerName:String(raw.customerName||'').trim(),
-    customerPhone:String(raw.customerPhone||'').trim(),
-    customerAddress:String(raw.customerAddress||'').trim(),
-    productName:String(raw.productName||'').trim(),
-    warehouse:String(raw.warehouse||'').trim(),
-    orderNote:String(raw.orderNote||'').trim(),
-    fbLink:String(raw.fbLink||'').trim(),
-    billCk:String(raw.billCk||'').trim(),
-    paymentType:String(raw.paymentType||''),
-    transferredAmount:Number(raw.transferredAmount)||0,
-    trackingStatus:String(raw.trackingStatus||''),
-    trackingNumber:String(raw.trackingNumber||'').trim(),
-    costYuan:Number(raw.costYuan)||0,
-    weightKg:Number(raw.weightKg)||0,
-    sellPriceVnd:Number(raw.sellPriceVnd)||0,
-    extraFee:Number(raw.extraFee)||0,
-    status:String(raw.status||'Mới tạo')
+try{
+  const firebaseConfig={
+    apiKey:'AIzaSyD43HzCQuv2Ja0LEG8m3IEdHqHnHTieDJY',
+    authDomain:'tabilu-bc927.firebaseapp.com',
+    projectId:'tabilu-bc927',
+    storageBucket:'tabilu-bc927.firebasestorage.app',
+    messagingSenderId:'671951652662',
+    appId:'1:671951652662:web:8eb3cfabef2ccf111dd597',
+    measurementId:'G-MYQJL2RYTQ'
   };
-}
+  const ADMIN_EMAIL='lylee1907@gmail.com';
+  const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+  let stopOrdersListener=null,stopSettingsListener=null;
 
-function toPublicTrackingPayload(order){
-  return{
-    id:order.id,
-    code:String(order.code||'').trim().toUpperCase(),
-    customerName:order.customerName,
-    customerNameNormalized:normName(order.customerName),
-    phoneLast4:phoneLast4(order.customerPhone),
-    productName:order.productName,
-    transferredAmount:Number(order.transferredAmount)||0,
-    trackingStatus:String(order.trackingStatus||''),
-    trackingNumber:String(order.trackingNumber||'').trim(),
-    status:String(order.status||'Mới tạo')
-  };
-}
+  function newDocId(){return'order_'+Date.now().toString().padStart(13,'0')+'_'+Math.random().toString(36).slice(2,9)}
+  function normName(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
+  function phoneLast4(p){return String(p||'').replace(/\D/g,'').slice(-4)}
 
-onSnapshot(doc(db,'settings','announcement'),snap=>{
-  if(snap.exists()&&window.receiveCloudAnnouncement){
-    window.receiveCloudAnnouncement(snap.data());
+  function normalizeOrder(raw,id){
+    return{
+      id:String(id||raw.id||newDocId()),
+      createdAt:Number(raw.createdAt)||0,
+      code:String(raw.code||'').trim().toUpperCase(),
+      customerName:String(raw.customerName||'').trim(),
+      customerPhone:String(raw.customerPhone||'').trim(),
+      customerAddress:String(raw.customerAddress||'').trim(),
+      productName:String(raw.productName||'').trim(),
+      warehouse:String(raw.warehouse||'').trim(),
+      orderNote:String(raw.orderNote||'').trim(),
+      fbLink:String(raw.fbLink||'').trim(),
+      billCk:String(raw.billCk||'').trim(),
+      paymentType:String(raw.paymentType||''),
+      transferredAmount:Number(raw.transferredAmount)||0,
+      trackingStatus:String(raw.trackingStatus||''),
+      trackingNumber:String(raw.trackingNumber||'').trim(),
+      costYuan:Number(raw.costYuan)||0,
+      weightKg:Number(raw.weightKg)||0,
+      sellPriceVnd:Number(raw.sellPriceVnd)||0,
+      extraFee:Number(raw.extraFee)||0,
+      status:String(raw.status||'Mới tạo')
+    };
   }
-},err=>console.warn('Announcement listener:',err.code));
 
-async function startLiveSync(){
-  if(stopOrdersListener)stopOrdersListener();
-  if(stopSettingsListener)stopSettingsListener();
+  function toPublicTrackingPayload(order){
+    return{
+      id:order.id,
+      code:String(order.code||'').trim().toUpperCase(),
+      customerName:order.customerName,
+      customerNameNormalized:normName(order.customerName),
+      phoneLast4:phoneLast4(order.customerPhone),
+      productName:order.productName,
+      transferredAmount:Number(order.transferredAmount)||0,
+      trackingStatus:String(order.trackingStatus||''),
+      trackingNumber:String(order.trackingNumber||'').trim(),
+      status:String(order.status||'Mới tạo')
+    };
+  }
 
-  const settingsRef=doc(db,'settings','main');
-  try{
-    const settingsSnap=await getDoc(settingsRef);
-    if(!settingsSnap.exists()){
-      let local={rate:3500,shippingRate:25000};
-      try{local={...local,...JSON.parse(localStorage.getItem('shop_settings')||'{}')}}catch(e){}
-      await setDoc(settingsRef,{rate:Number(local.rate)||3500,shippingRate:Number(local.shippingRate)||25000});
+  onSnapshot(doc(db,'settings','announcement'),snap=>{
+    if(snap.exists()&&window.receiveCloudAnnouncement){
+      window.receiveCloudAnnouncement(snap.data());
     }
-  }catch(e){
-    console.warn('Init settings:',e);
+  },err=>console.warn('Announcement listener:',err.code));
+
+  async function startLiveSync(){
+    if(stopOrdersListener)stopOrdersListener();
+    if(stopSettingsListener)stopSettingsListener();
+
+    const settingsRef=doc(db,'settings','main');
+    try{
+      const settingsSnap=await getDoc(settingsRef);
+      if(!settingsSnap.exists()){
+        let local={rate:3500,shippingRate:25000};
+        try{local={...local,...JSON.parse(localStorage.getItem('shop_settings')||'{}')}}catch(e){}
+        await setDoc(settingsRef,{rate:Number(local.rate)||3500,shippingRate:Number(local.shippingRate)||25000});
+      }
+    }catch(e){
+      console.warn('Init settings:',e);
+    }
+
+    stopOrdersListener=onSnapshot(collection(db,'orders'),snapshot=>{
+      const list=snapshot.docs.map(item=>normalizeOrder(item.data(),item.id));
+      list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||b.id.localeCompare(a.id));
+      if(window.receiveCloudOrders)window.receiveCloudOrders(list);
+    },error=>{
+      console.error('Firestore orders:',error);
+      if(window.setSyncStatus)window.setSyncStatus('Lỗi đồng bộ đơn (kiểm tra Firestore Rules): '+error.code,true);
+    });
+
+    stopSettingsListener=onSnapshot(settingsRef,snapshot=>{
+      if(snapshot.exists()&&window.receiveCloudSettings)window.receiveCloudSettings(snapshot.data());
+    },error=>console.error('Firestore settings:',error));
   }
 
-  stopOrdersListener=onSnapshot(collection(db,'orders'),snapshot=>{
-    const list=snapshot.docs.map(item=>normalizeOrder(item.data(),item.id));
-    list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||b.id.localeCompare(a.id));
-    if(window.receiveCloudOrders)window.receiveCloudOrders(list);
-  },error=>{
-    console.error('Firestore orders:',error);
-    if(window.setSyncStatus)window.setSyncStatus('Lỗi đồng bộ đơn (kiểm tra Firestore Rules): '+error.code,true);
-  });
+  async function login(password){
+    const result=await signInWithEmailAndPassword(auth,ADMIN_EMAIL,password);
+    const email=(result.user.email||'').toLowerCase();
+    if(email!==ADMIN_EMAIL.toLowerCase()){
+      await signOut(auth);
+      throw new Error('Tài khoản không phải Chủ shop.');
+    }
+    await startLiveSync();
+  }
 
-  stopSettingsListener=onSnapshot(settingsRef,snapshot=>{
-    if(snapshot.exists()&&window.receiveCloudSettings)window.receiveCloudSettings(snapshot.data());
-  },error=>console.error('Firestore settings:',error));
+  async function logoutAdmin(){
+    if(stopOrdersListener){stopOrdersListener();stopOrdersListener=null}
+    if(stopSettingsListener){stopSettingsListener();stopSettingsListener=null}
+    if(auth.currentUser)await signOut(auth);
+  }
+
+  async function createOrder(order){
+    const id=newDocId();
+    const payload=normalizeOrder({...order,createdAt:Number(order.createdAt)||Date.now()},id);
+    const batch=writeBatch(db);
+    batch.set(doc(db,'orders',id),payload);
+    batch.set(doc(db,'public_tracking',id),toPublicTrackingPayload(payload));
+    await batch.commit();
+    return id;
+  }
+
+  async function saveOrder(order){
+    const codeUpper=String(order.code||'').trim().toUpperCase();
+    let docId=String(order.id||'').trim();
+    if(codeUpper){
+      const qExisting=query(collection(db,'orders'),where('code','==',codeUpper));
+      const snapExisting=await getDocs(qExisting);
+      if(!snapExisting.empty){
+        docId=snapExisting.docs[0].id;
+      }
+    }
+    if(!docId)docId=newDocId();
+    const payload=normalizeOrder({...order,code:codeUpper,createdAt:Number(order.createdAt)||Date.now()},docId);
+    const batch=writeBatch(db);
+    batch.set(doc(db,'orders',docId),payload);
+    batch.set(doc(db,'public_tracking',docId),toPublicTrackingPayload(payload));
+    await batch.commit();
+    return docId;
+  }
+
+  async function removeOrder(id){
+    const docId=String(id);
+    const batch=writeBatch(db);
+    batch.delete(doc(db,'orders',docId));
+    batch.delete(doc(db,'public_tracking',docId));
+    await batch.commit();
+  }
+
+  async function saveSettings(value){
+    await setDoc(doc(db,'settings','main'),{rate:Number(value.rate)||3500,shippingRate:Number(value.shippingRate)||25000});
+  }
+
+  async function saveAnnouncement(value){
+    await setDoc(doc(db,'settings','announcement'),{
+      enabled:Boolean(value.enabled),
+      side:value.side==='left'?'left':'right',
+      title:String(value.title||'Thông báo từ shop'),
+      content:String(value.content||'')
+    });
+  }
+
+  async function getPublicOrderByCode(code){
+    const upper=String(code||'').trim().toUpperCase();
+    if(!upper)return null;
+    const qPub=query(collection(db,'public_tracking'),where('code','==',upper));
+    const snap=await getDocs(qPub);
+    if(snap.empty)return null;
+    const d=snap.docs[0];
+    return{id:d.id,...d.data()};
+  }
+
+  async function getPublicOrdersByNameAndPhone4(name,phone4){
+    const normalizedTarget=normName(name);
+    const targetPhone4=String(phone4||'').trim();
+    if(!normalizedTarget||targetPhone4.length!==4)return[];
+    const qPub=query(collection(db,'public_tracking'),where('phoneLast4','==',targetPhone4));
+    const snap=await getDocs(qPub);
+    return snap.docs
+      .map(d=>({id:d.id,...d.data()}))
+      .filter(o=>(o.customerNameNormalized||normName(o.customerName))===normalizedTarget);
+  }
+
+  async function changePassword(current,newPass){
+    let user=auth.currentUser;
+    if(!user){
+      const result=await signInWithEmailAndPassword(auth,ADMIN_EMAIL,current);
+      user=result.user;
+    }else{
+      const credential=EmailAuthProvider.credential(ADMIN_EMAIL,current);
+      await reauthenticateWithCredential(user,credential);
+    }
+    await updatePassword(user,newPass);
+    await logoutAdmin();
+  }
+
+  window.firebaseCloud={
+    login,
+    logoutAdmin,
+    createOrder,
+    saveOrder,
+    deleteOrder:removeOrder,
+    saveSettings,
+    saveAnnouncement,
+    changePassword,
+    getPublicOrderByCode,
+    getPublicOrdersByNameAndPhone4
+  };
+  if(window.resolveFirebaseCloud)window.resolveFirebaseCloud();
+}catch(err){
+  console.error('Firebase init error:',err);
+  window.firebaseCloudError=err?.message||String(err);
+  if(window.resolveFirebaseCloud)window.resolveFirebaseCloud();
 }
-
-async function login(password){
-  const result=await signInWithEmailAndPassword(auth,ADMIN_EMAIL,password);
-  const email=(result.user.email||'').toLowerCase();
-  if(email!==ADMIN_EMAIL.toLowerCase()){
-    await signOut(auth);
-    throw new Error('Tài khoản không phải Chủ shop.');
+</script>
+</body>
+</html>
