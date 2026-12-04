@@ -23,6 +23,10 @@
   --line:#d8d0d6;
   --green:#e3ebdf;
   --red:#f1e0e3;
+  --pxBlueBg:#e7f3fa;
+  --pxBlueHeader:#79a9c9;
+  --pxBlueBorder:#4f7f9e;
+  --pxBlueInk:#29495e;
 }
 *{box-sizing:border-box;box-shadow:none!important;text-shadow:none!important}
 html,body{margin:0;min-height:100%;background:var(--page)!important;color:var(--ink)!important;font-family:'Be Vietnam Pro',sans-serif}
@@ -59,7 +63,7 @@ h1,h2,h3,p{margin-top:0}
   100%{transform:translate3d(0,104vh,0) rotate(360deg)}
 }
 
-/* Màn hình lưu ý đầu trang */
+/* Màn hình đầu trang pixel 2000s màu xanh (cố định, không kéo/không đóng) */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -68,23 +72,77 @@ h1,h2,h3,p{margin-top:0}
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:14px;
+  padding:18px 14px;
   overflow-y:auto;
 }
-.welcome-banner-wrap{
-  width:min(1020px, 96vw);
+.welcome-pixel-wrap{
+  width:min(640px, 95vw);
   margin:auto;
   text-align:center;
 }
-.welcome-banner-img{
-  width:100%;
-  height:auto;
-  display:block;
-  user-select:none;
-  pointer-events:none;
+.welcome-pixel-box{
+  background:var(--pxBlueBg);
+  border:3px solid var(--pxBlueBorder);
+  outline:2px solid #ffffff;
+  outline-offset:-5px;
+  text-align:left;
+  image-rendering:pixelated;
+}
+.welcome-pixel-bar{
+  background:linear-gradient(90deg, var(--pxBlueHeader), #9ac3de);
+  border-bottom:3px solid var(--pxBlueBorder);
+  padding:9px 13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.welcome-pixel-title{
+  font-family:'Be Vietnam Pro',sans-serif;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:#ffffff;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.welcome-pixel-dots{
+  display:flex;
+  gap:4px;
+}
+.welcome-pixel-dots span{
+  width:10px;
+  height:10px;
+  background:#e7f3fa;
+  border:2px solid var(--pxBlueBorder);
+  display:inline-block;
+}
+.welcome-pixel-body{
+  padding:18px 20px;
+  font-size:13.5px;
+  line-height:1.7;
+  color:var(--pxBlueInk);
+  white-space:pre-line;
+  word-break:break-word;
+  max-height:58vh;
+  overflow-y:auto;
+  border-top:2px solid #ffffff;
+}
+.welcome-pixel-strip{
+  background:#d5eaf6;
+  border-top:2px dashed #8cb6d1;
+  padding:7px 14px;
+  font-size:11px;
+  font-weight:600;
+  color:#436d87;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
 }
 .welcome-banner-actions{
-  margin-top:14px;
+  margin-top:18px;
   display:flex;
   justify-content:center;
 }
@@ -98,12 +156,12 @@ h1,h2,h3,p{margin-top:0}
   cursor:pointer;
 }
 .btn-img-confirm img{
-  width:clamp(145px, 30vw, 195px);
+  width:clamp(185px, 38vw, 248px);
   height:auto;
   display:block;
   transition:transform .14s ease;
 }
-.btn-img-confirm:hover img{transform:scale(1.04)}
+.btn-img-confirm:hover img{transform:scale(1.05)}
 .btn-img-confirm:active img{transform:scale(.96)}
 
 /* Khung thông báo nổi kéo thả */
@@ -166,13 +224,6 @@ h1,h2,h3,p{margin-top:0}
   max-height:240px;
   overflow-y:auto;
   user-select:text;
-}
-.notice-footer{
-  padding:5px 12px 7px;
-  font-size:10px;
-  color:#9a8d94;
-  text-align:right;
-  border-top:1px dashed #eadce0;
 }
 
 .home-shell{max-width:900px;margin:4vh auto 0;background:var(--paper);border:1px solid var(--line);padding:26px}
@@ -332,12 +383,24 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 <div id="snowLayer" aria-hidden="true"></div>
 
 <div id="welcomeScreen">
-  <div class="welcome-banner-wrap">
-    <img
-      class="welcome-banner-img"
-      src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmcf38d08M4cY_Q70UVi8PH1n_FT-bRvDXZMZaoAw0ka8D3G4VgDAGlMh9F4oskFqs3Dr-BdruL7G1mJ4Y0HhKV_EF8X9X9ejsnvjquBUnLOiD-IvUmOTmLIZR1DQyWNadXPziS4u_2I3BhxbC2RjHnaPmpaYGBzLnRWtglYCdH4J6nTL2s58zGMwjjkdu/s1600/Untitled%20(2000%20x%201100%20px)%20(1)%20(1).png"
-      alt="Lưu ý nên đọc"
-    >
+  <div class="welcome-pixel-wrap">
+    <div class="welcome-pixel-box" aria-label="Lưu ý đầu trang">
+      <div class="welcome-pixel-bar">
+        <div class="welcome-pixel-title">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span id="welcomeBoxTitle">LƯU Ý NÊN ĐỌC • TABILU.SYS</span>
+        </div>
+        <div class="welcome-pixel-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div id="welcomeBoxContent" class="welcome-pixel-body">Vui lòng đọc kỹ lưu ý đặt hàng &amp; quy định của shop trước khi bắt đầu.
+Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.</div>
+      <div class="welcome-pixel-strip">
+        <span>[2000s RETRO NOTE]</span>
+        <span>READ BEFORE START</span>
+      </div>
+    </div>
     <div class="welcome-banner-actions">
       <button type="button" class="btn-img-confirm" onclick="closeWelcome()" aria-label="Bắt đầu">
         <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjBpu8rpaiSmsQSJdDvfveu1AS5kWeANC_Swi5XT8Fp6xXJo600HgW-FW0jEd2toqPxipLxZTjyWUDSx7ctTCkTKyt_yKttDBYafx8Ux2EVKun35c6Ftff9qjTx6FGjY8Ug58nBySju92pSA0yRGEOtPVoap4Xz-4FGJmkJ37lUJJji-k3yYX0I02d-3A3P/s320/bb157e8bf0760fff7dd97bd1dc2a0585.png" alt="Start">
@@ -358,7 +421,6 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
     </div>
   </div>
   <div id="floatingNoticeBody" class="notice-body"></div>
-  <div id="floatingNoticeFooter" class="notice-footer">Kéo thanh trên để di chuyển</div>
 </aside>
 
 <section id="roleSelectScreen" class="page hidden">
@@ -570,28 +632,36 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 
 <div id="announcementModal" class="modal hidden">
   <div class="modal-card">
-    <div class="modal-head"><h3><i class="fa-solid fa-bullhorn"></i> Cài đặt khung thông báo nổi</h3><button type="button" onclick="closeAnnouncementModal()">&times;</button></div>
+    <div class="modal-head"><h3><i class="fa-solid fa-bullhorn"></i> Cài đặt lưu ý đầu trang & thông báo nổi</h3><button type="button" onclick="closeAnnouncementModal()">&times;</button></div>
     <div class="field">
-      <label for="annEnabled">Trạng thái hiển thị</label>
+      <label for="annWelcomeTitle">Tiêu đề khung lưu ý đầu trang (màu xanh 2000s)</label>
+      <input id="annWelcomeTitle" maxlength="70" placeholder="Ví dụ: LƯU Ý NÊN ĐỌC • TABILU.SYS">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="annWelcomeContent">Nội dung khung lưu ý đầu trang</label>
+      <textarea id="annWelcomeContent" rows="4" placeholder="Nhập nội dung lưu ý hiển thị ở màn hình đầu tiên..."></textarea>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label for="annEnabled">Trạng thái thông báo nổi trên trang</label>
       <select id="annEnabled">
         <option value="true">Bật (hiển thị ở trang chính & trang khách hàng)</option>
-        <option value="false">Tắt (ẩn khung thông báo)</option>
+        <option value="false">Tắt (ẩn khung thông báo nổi)</option>
       </select>
     </div>
     <div class="field" style="margin-top:12px">
-      <label for="annSide">Vị trí mặc định</label>
+      <label for="annSide">Vị trí mặc định của thông báo nổi</label>
       <select id="annSide">
         <option value="right">Bên phải màn hình</option>
         <option value="left">Bên trái màn hình</option>
       </select>
     </div>
     <div class="field" style="margin-top:12px">
-      <label for="annTitle">Tiêu đề khung thông báo</label>
+      <label for="annTitle">Tiêu đề khung thông báo nổi</label>
       <input id="annTitle" maxlength="60" placeholder="Ví dụ: Thông báo lịch về hàng / Nghỉ lễ...">
     </div>
     <div class="field" style="margin-top:12px">
-      <label for="annContent">Nội dung thông báo *</label>
-      <textarea id="annContent" rows="4" placeholder="Nhập nội dung cần thông báo cho khách hàng..."></textarea>
+      <label for="annContent">Nội dung thông báo nổi</label>
+      <textarea id="annContent" rows="3" placeholder="Nhập nội dung cần thông báo cho khách hàng..."></textarea>
     </div>
     <div class="modal-actions">
       <button type="button" onclick="closeAnnouncementModal()">Đóng</button>
@@ -702,8 +772,17 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 
 <script>
 window.firebaseCloudReady=new Promise(r=>{window.resolveFirebaseCloud=r});
+const DEFAULT_WELCOME_TITLE='LƯU Ý NÊN ĐỌC • TABILU.SYS';
+const DEFAULT_WELCOME_CONTENT='Vui lòng đọc kỹ lưu ý đặt hàng & quy định của shop trước khi bắt đầu.\nBạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.';
 let settings=JSON.parse(localStorage.getItem('shop_settings')||'null')||{rate:3500,shippingRate:25000};
-let announcement=JSON.parse(localStorage.getItem('shop_announcement')||'null')||{enabled:false,side:'right',title:'Thông báo từ shop',content:''};
+let announcement=JSON.parse(localStorage.getItem('shop_announcement')||'null')||{
+  enabled:false,
+  side:'right',
+  title:'Thông báo từ shop',
+  content:'',
+  welcomeTitle:DEFAULT_WELCOME_TITLE,
+  welcomeContent:DEFAULT_WELCOME_CONTENT
+};
 let noticeDismissed=false;
 let noticeCollapsed=false;
 let noticeDragged=false;
@@ -797,6 +876,13 @@ function removeLocalOrder(id){
   }
 })();
 
+function renderWelcomeNote(){
+  const titleEl=el('welcomeBoxTitle');
+  const bodyEl=el('welcomeBoxContent');
+  if(titleEl)titleEl.textContent=announcement.welcomeTitle||DEFAULT_WELCOME_TITLE;
+  if(bodyEl)bodyEl.textContent=announcement.welcomeContent||DEFAULT_WELCOME_CONTENT;
+}
+
 function closeWelcome(){
   el('welcomeScreen').classList.add('hidden');
   el('roleSelectScreen').classList.remove('hidden');
@@ -804,9 +890,11 @@ function closeWelcome(){
   renderFloatingNotice();
 }
 function reopenWelcome(){
+  renderWelcomeNote();
   el('welcomeScreen').classList.remove('hidden');
   renderFloatingNotice();
 }
+renderWelcomeNote();
 if(sessionStorage.getItem('welcome_read')==='1'){
   el('welcomeScreen').classList.add('hidden');
   el('roleSelectScreen').classList.remove('hidden');
@@ -855,7 +943,6 @@ function renderFloatingNotice(){
 function toggleNoticeCollapse(){
   noticeCollapsed=!noticeCollapsed;
   el('floatingNoticeBody').classList.toggle('hidden',noticeCollapsed);
-  el('floatingNoticeFooter').classList.toggle('hidden',noticeCollapsed);
   el('toggleNoticeBodyBtn').textContent=noticeCollapsed?'+':'—';
 }
 function dismissFloatingNotice(){noticeDismissed=true;renderFloatingNotice()}
@@ -863,7 +950,6 @@ function reopenFloatingNotice(){
   noticeDismissed=false;
   noticeCollapsed=false;
   el('floatingNoticeBody').classList.remove('hidden');
-  el('floatingNoticeFooter').classList.remove('hidden');
   el('toggleNoticeBodyBtn').textContent='—';
   renderFloatingNotice();
 }
@@ -905,6 +991,8 @@ function reopenFloatingNotice(){
 })();
 
 function openAnnouncementModal(){
+  el('annWelcomeTitle').value=announcement.welcomeTitle||DEFAULT_WELCOME_TITLE;
+  el('annWelcomeContent').value=announcement.welcomeContent||DEFAULT_WELCOME_CONTENT;
   el('annEnabled').value=announcement.enabled?'true':'false';
   el('annSide').value=announcement.side==='left'?'left':'right';
   el('annTitle').value=announcement.title||'Thông báo từ shop';
@@ -919,7 +1007,9 @@ async function saveAnnouncement(){
     enabled:el('annEnabled').value==='true',
     side:el('annSide').value==='left'?'left':'right',
     title:el('annTitle').value.trim()||'Thông báo từ shop',
-    content:el('annContent').value.trim()
+    content:el('annContent').value.trim(),
+    welcomeTitle:el('annWelcomeTitle').value.trim()||DEFAULT_WELCOME_TITLE,
+    welcomeContent:el('annWelcomeContent').value.trim()||DEFAULT_WELCOME_CONTENT
   };
   btn.disabled=true;
   btn.textContent='Đang lưu...';
@@ -928,11 +1018,12 @@ async function saveAnnouncement(){
     await window.firebaseCloud.saveAnnouncement(payload);
     announcement=payload;
     localStorage.setItem('shop_announcement',JSON.stringify(announcement));
+    renderWelcomeNote();
     noticeDismissed=false;
     noticeDragged=false;
     renderFloatingNotice();
     closeAnnouncementModal();
-    alert('Đã lưu và cập nhật khung thông báo!');
+    alert('Đã lưu và cập nhật lưu ý & thông báo!');
   }catch(e){
     console.error(e);
     alert('Không lưu được thông báo. '+getFriendlyFirebaseError(e));
@@ -948,9 +1039,12 @@ function receiveCloudAnnouncement(remote){
     enabled:Boolean(remote.enabled),
     side:remote.side==='left'?'left':'right',
     title:String(remote.title||'Thông báo từ shop'),
-    content:String(remote.content||'')
+    content:String(remote.content||''),
+    welcomeTitle:String(remote.welcomeTitle||DEFAULT_WELCOME_TITLE),
+    welcomeContent:String(remote.welcomeContent||DEFAULT_WELCOME_CONTENT)
   };
   localStorage.setItem('shop_announcement',JSON.stringify(announcement));
+  renderWelcomeNote();
   renderFloatingNotice();
 }
 renderFloatingNotice();
@@ -1760,7 +1854,9 @@ try{
       enabled:Boolean(value.enabled),
       side:value.side==='left'?'left':'right',
       title:String(value.title||'Thông báo từ shop'),
-      content:String(value.content||'')
+      content:String(value.content||''),
+      welcomeTitle:String(value.welcomeTitle||DEFAULT_WELCOME_TITLE),
+      welcomeContent:String(value.welcomeContent||DEFAULT_WELCOME_CONTENT)
     });
   }
 
