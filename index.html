@@ -63,7 +63,7 @@ h1,h2,h3,p{margin-top:0}
   100%{transform:translate3d(0,104vh,0) rotate(360deg)}
 }
 
-/* Màn hình đầu trang pixel màu xanh + trang trí 4 hình random */
+/* Màn hình đầu trang pixel màu xanh */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -81,23 +81,6 @@ h1,h2,h3,p{margin-top:0}
   margin:auto;
   text-align:center;
   padding:14px 0;
-}
-.welcome-deco-layer{
-  position:relative;
-  width:100%;
-}
-.welcome-sticker{
-  position:absolute;
-  width:68px;
-  height:68px;
-  object-fit:cover;
-  border:2px solid var(--pxBlueBorder);
-  outline:2px solid #ffffff;
-  outline-offset:-3px;
-  background:#ffffff;
-  z-index:4;
-  pointer-events:none;
-  transition:transform .2s ease;
 }
 .welcome-pixel-box{
   position:relative;
@@ -163,7 +146,7 @@ h1,h2,h3,p{margin-top:0}
   gap:8px;
 }
 .welcome-banner-actions{
-  margin-top:26px;
+  margin-top:24px;
   display:flex;
   justify-content:center;
   position:relative;
@@ -307,6 +290,7 @@ thead{background:#e6eef2;color:#536a78}
 th,td{padding:8px 8px;border-bottom:1px solid #e8e2e5;vertical-align:top}
 th{font-size:10.5px;white-space:nowrap}
 tbody tr:hover{background:#f8f5f3}
+tbody tr.row-dirty{background:#fdf9eb}
 td .sub{font-size:10.5px;color:#827a82;margin-top:2px;line-height:1.35;word-break:break-word}
 td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px solid #e4d8de;display:inline-block;padding:1px 5px;border-radius:2px;margin-top:2px}
 .ext-link{color:#4b6a7c;text-decoration:underline;font-weight:600;word-break:break-all}
@@ -340,9 +324,27 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 }
 .milestone-pill input[type="checkbox"]{width:auto;margin:0;padding:0;accent-color:#8a7a3a;cursor:pointer}
 .milestone-pill.checked{background:#e3ebdf;border-color:#9bb89a;color:#3d5c3d;font-weight:600}
-.inline-input{padding:5px 7px!important;font-size:11.5px!important;min-width:112px}
+.inline-input{padding:5px 7px!important;font-size:11.5px!important;min-width:118px}
 .inline-field-label{display:block;font-size:9.5px;font-weight:700;color:#827a82;margin-bottom:2px;text-transform:uppercase}
-.save-route-btn{padding:6px 10px!important;font-size:11px!important;background:#e3ebdf!important;border-color:#a8c2a6!important;white-space:nowrap}
+.save-all-route-btn{
+  padding:8px 15px!important;
+  font-size:12px!important;
+  background:#dcebd9!important;
+  border:2px solid #8eb38b!important;
+  color:#2f4f2f!important;
+  white-space:nowrap;
+}
+.dirty-badge{
+  display:inline-block;
+  font-size:10px;
+  font-weight:700;
+  color:#8a6a1f;
+  background:#faecc4;
+  border:1px solid #d9be73;
+  padding:2px 6px;
+  border-radius:2px;
+  margin-top:4px;
+}
 
 .form-card{max-width:700px;margin:26px auto;background:var(--paper);border:2px solid #dec4cb;padding:24px}
 .form-card.track-card{border-color:var(--yellowLine)}
@@ -394,11 +396,6 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 .order-chip{font-size:12px!important;padding:6px 10px!important;background:#faf7e8!important;border:1px solid var(--yellowLine)!important;color:#8a7a3a!important}
 @media(max-width:860px){.role-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
-  .welcome-sticker{width:52px;height:52px}
-  .welcome-sticker.pos-tl{top:-20px;left:-6px}
-  .welcome-sticker.pos-tr{top:-20px;right:-6px}
-  .welcome-sticker.pos-bl{bottom:-20px;left:-6px}
-  .welcome-sticker.pos-br{bottom:-20px;right:-6px}
   .home-shell{margin:10px auto;padding:18px}
   .role-card{min-height:220px;padding:18px}
   .role-card img{width:84px;height:84px}
@@ -417,26 +414,20 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 
 <div id="welcomeScreen">
   <div class="welcome-pixel-wrap">
-    <div class="welcome-deco-layer">
-      <img id="welcomeSticker0" class="welcome-sticker pos-tl" alt="Trang trí 1">
-      <img id="welcomeSticker1" class="welcome-sticker pos-tr" alt="Trang trí 2">
-      <img id="welcomeSticker2" class="welcome-sticker pos-bl" alt="Trang trí 3">
-      <img id="welcomeSticker3" class="welcome-sticker pos-br" alt="Trang trí 4">
-      <div class="welcome-pixel-box" aria-label="Lưu ý đầu trang">
-        <div class="welcome-pixel-bar">
-          <div class="welcome-pixel-title">
-            <i class="fa-solid fa-floppy-disk"></i>
-            <span id="welcomeBoxTitle">LƯU Ý NÊN ĐỌC • TABILU.SYS</span>
-          </div>
-          <div class="welcome-pixel-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
+    <div class="welcome-pixel-box" aria-label="Lưu ý đầu trang">
+      <div class="welcome-pixel-bar">
+        <div class="welcome-pixel-title">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span id="welcomeBoxTitle">LƯU Ý NÊN ĐỌC • TABILU.SYS</span>
         </div>
-        <div id="welcomeBoxContent" class="welcome-pixel-body">Vui lòng đọc kỹ lưu ý đặt hàng &amp; quy định của shop trước khi bắt đầu.
+        <div class="welcome-pixel-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div id="welcomeBoxContent" class="welcome-pixel-body">Vui lòng đọc kỹ lưu ý đặt hàng &amp; quy định của shop trước khi bắt đầu.
 Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.</div>
-        <div class="welcome-pixel-strip">
-          <span>ĐỌC TRƯỚC KHI MUA</span>
-        </div>
+      <div class="welcome-pixel-strip">
+        <span>ĐỌC TRƯỚC KHI MUA</span>
       </div>
     </div>
     <div class="welcome-banner-actions">
@@ -645,8 +636,13 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
 
     <div id="adminRouteSection" class="hidden">
       <div class="section-block-head route-head">
-        <h2>Phần 2 • Tick lộ trình & cập nhật MVĐ Trung / MVĐ VN</h2>
-        <span>Chỉ Quản trị mới chỉnh sửa được MVĐ Trung & MVĐ VN — lưu xong khách sẽ thấy ở mục Mã vận đơn</span>
+        <div>
+          <h2>Phần 2 • Tick lộ trình & cập nhật MVĐ Trung / MVĐ VN</h2>
+          <span>Chỉnh sửa thoải mái nhiều đơn rồi bấm "Lưu tất cả thay đổi" 1 lần duy nhất</span>
+        </div>
+        <button type="button" class="save-all-route-btn" id="saveAllRouteBtnTop" onclick="saveAllOrdersRouteAndMVD()">
+          <i class="fa-solid fa-floppy-disk"></i> Lưu tất cả thay đổi
+        </button>
       </div>
       <div class="table-panel" style="border-color:var(--yellowLine)">
         <div class="table-scroll">
@@ -658,13 +654,17 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
               <th>Tick mốc lộ trình về kho</th>
               <th>Mốc hiện tại</th>
               <th>MVĐ Trung & MVĐ VN</th>
-              <th>Kho / Đã CK</th>
-              <th>Cập nhật</th>
+              <th>Kho / Đã CK (đ)</th>
             </tr></thead>
             <tbody id="adminRouteTable"></tbody>
           </table>
         </div>
         <div id="adminRouteEmpty" class="empty hidden"><i class="fa-solid fa-route"></i><p>Chưa có đơn hàng nào để cập nhật lộ trình.</p></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px">
+        <button type="button" class="save-all-route-btn" id="saveAllRouteBtnBottom" onclick="saveAllOrdersRouteAndMVD()">
+          <i class="fa-solid fa-floppy-disk"></i> Lưu tất cả thay đổi
+        </button>
       </div>
     </div>
   </main>
@@ -814,12 +814,6 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
 window.firebaseCloudReady=new Promise(r=>{window.resolveFirebaseCloud=r});
 const DEFAULT_WELCOME_TITLE='LƯU Ý NÊN ĐỌC • TABILU.SYS';
 const DEFAULT_WELCOME_CONTENT='Vui lòng đọc kỹ lưu ý đặt hàng & quy định của shop trước khi bắt đầu.\nBạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.';
-const WELCOME_DECO_IMAGES=[
-  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgC7lyNfRYeQfHA0eX0k6PQapgEs-aZXqsKNNT03aBOYhzYX9V9KaIRRn-r-1-u0150G_hYC8R3Ui-v0Wkzbt74tc5eJLjBEk1Yi1r5t_xIKddNrG9Xgj3GO1E7iLpygezXSbrNO9MwV-Pdp-efQFR42EVy7ONtyWbg39vGpye7PinWNMi99I9OR7w9A8sV/s320/15da974874ee19c1a70965ea60ca9cbc.jpg',
-  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiMIeTOU7SBy1MGIWH862UkloOeMrbZKibSoSuT7M-HnVBstNupn_CnudYbSdOXo3ZPFAoBMo_yVgIgiqYtPuwdCxolgA14NVM4kklCVx8riA46qVWQemu_X5MmSvf0a6SPqgnTfD6aVBOSeTKBDRj3NBZwQ9rMKgFMh8U4VOTlXdcQQ2QllR-Zjl3GBj_I/s320/c84277a94c77ab0ff53f44b321f9c1b4.png',
-  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMo8MblbapLj_kU9ctFCbypOx611S0QPDQYjhIyW-mcreu3qONEnEnVnVzDWUjYl1FZesGUVgWrOd3jeQ4aldxaE1t5EK4QogDjC6c4PT8cYq0gYCuQ2RAP1Y2bp80Mc2V0vMTkyXBo7_UfwObNXypGXHk9zklCtX1pCjQMsZdgNIQxnp7aX4Yyd9lnvaS/s320/fd9aeabf468f0684f81feb4afee20c58.png',
-  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEggVYpwJlG7auUWKlsWdO2b4eLksPNj52FVgWOu7UMBEIJH5MUBO45Mdu4fJ_GuB-FsNZ3sXN7z4EdjmXgtEX7tJ83IhfhbbII2MK5abD_QclSZnREM7aBh1UNcgxzqtuQwYr7Y_wJlau-c5QOVqLtmYjPuxhUvJajr9s_7jFV9dOrrg-io9iv-VoVNNW7n/s320/d233b1b51502ecf2a5849099bc819e71.png'
-];
 let settings=JSON.parse(localStorage.getItem('shop_settings')||'null')||{rate:3500,shippingRate:25000};
 let announcement=JSON.parse(localStorage.getItem('shop_announcement')||'null')||{
   enabled:false,
@@ -834,6 +828,7 @@ let noticeCollapsed=false;
 let noticeDragged=false;
 let activeAdminSection='stats';
 let orders=[];
+let routeDrafts={}; // Giữ lại toàn bộ thay đổi chưa bấm Lưu để không bao giờ bị mất khi gõ nhiều dòng
 const TRACKING_STATUSES=['Đang vận chuyển tới kho Trung','Đã tới kho Trung','Đang chuyển tới kho Việt Nam','Tới kho VN','Đang vận chuyển tới nhà seller','Đang cbi phát hàng'];
 let trackUnlocked=sessionStorage.getItem('track_unlocked')==='1';
 let currentTrackUser=null;
@@ -902,6 +897,7 @@ function upsertLocalOrder(savedOrder){
 }
 
 function removeLocalOrder(id){
+  delete routeDrafts[id];
   orders=orders.filter(o=>o.id!==id);
   localStorage.setItem('shop_orders',JSON.stringify(orders));
   filterOrders();
@@ -931,33 +927,11 @@ function removeLocalOrder(id){
   }
 })();
 
-function randomizeWelcomeStickers(){
-  const imgs=[...WELCOME_DECO_IMAGES];
-  for(let i=imgs.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [imgs[i],imgs[j]]=[imgs[j],imgs[i]];
-  }
-  const slotClasses=['pos-tl','pos-tr','pos-bl','pos-br'];
-  for(let i=slotClasses.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [slotClasses[i],slotClasses[j]]=[slotClasses[j],slotClasses[i]];
-  }
-  imgs.forEach((src,idx)=>{
-    const imgEl=el('welcomeSticker'+idx);
-    if(!imgEl)return;
-    imgEl.src=src;
-    imgEl.className='welcome-sticker '+slotClasses[idx];
-    const deg=(Math.random()*20-10).toFixed(1);
-    imgEl.style.transform=`rotate(${deg}deg)`;
-  });
-}
-
 function renderWelcomeNote(){
   const titleEl=el('welcomeBoxTitle');
   const bodyEl=el('welcomeBoxContent');
   if(titleEl)titleEl.textContent=announcement.welcomeTitle||DEFAULT_WELCOME_TITLE;
   if(bodyEl)bodyEl.textContent=announcement.welcomeContent||DEFAULT_WELCOME_CONTENT;
-  randomizeWelcomeStickers();
 }
 
 function closeWelcome(){
@@ -1130,6 +1104,7 @@ function backToHome(){
   trackUnlocked=false;
   currentTrackUser=null;
   currentUserMatchedOrders=[];
+  routeDrafts={};
   sessionStorage.removeItem('track_unlocked');
   sessionStorage.removeItem('track_user');
   el('roleSelectScreen').classList.remove('hidden');
@@ -1480,7 +1455,8 @@ function receiveCloudOrders(remote){
   localStorage.setItem('shop_orders',JSON.stringify(orders));
   filterOrders();
   updateDashboard();
-  setSyncStatus('Đã đồng bộ • '+orders.length+' đơn hàng');
+  const dirtyCount=Object.keys(routeDrafts).length;
+  setSyncStatus('Đã đồng bộ • '+orders.length+' đơn hàng'+(dirtyCount>0?` (${dirtyCount} đơn đang sửa chưa lưu)`:''));
 }
 function receiveCloudSettings(remote){
   settings={rate:Number(remote.rate)||3500,shippingRate:Number(remote.shippingRate)||25000};
@@ -1507,13 +1483,57 @@ function renderAdminOrders(list=orders){
   renderAdminRouteTable(list);
 }
 
+function getEffectiveRouteValues(order){
+  const draft=routeDrafts[order.id];
+  return{
+    trackingStatus:draft&&draft.trackingStatus!==undefined?draft.trackingStatus:(order.trackingStatus||''),
+    trackingNumberCn:draft&&draft.trackingNumberCn!==undefined?draft.trackingNumberCn:(order.trackingNumberCn||''),
+    trackingNumber:draft&&draft.trackingNumber!==undefined?draft.trackingNumber:(order.trackingNumber||''),
+    warehouse:draft&&draft.warehouse!==undefined?draft.warehouse:(order.warehouse||''),
+    transferredAmount:draft&&draft.transferredAmount!==undefined?draft.transferredAmount:(Number(order.transferredAmount)||0),
+    isDirty:Boolean(draft)
+  };
+}
+
+function updateRouteDraftField(orderId,field,value){
+  const base=orders.find(o=>o.id===orderId);
+  if(!base)return;
+  if(!routeDrafts[orderId]){
+    routeDrafts[orderId]={
+      trackingStatus:base.trackingStatus||'',
+      trackingNumberCn:base.trackingNumberCn||'',
+      trackingNumber:base.trackingNumber||'',
+      warehouse:base.warehouse||'',
+      transferredAmount:Number(base.transferredAmount)||0
+    };
+  }
+  routeDrafts[orderId][field]=value;
+  const row=el('routeRow_'+orderId);
+  if(row)row.classList.add('row-dirty');
+  const badge=el('dirtyBadge_'+orderId);
+  if(badge)badge.classList.remove('hidden');
+  updateSaveAllButtonsLabel();
+}
+
+function updateSaveAllButtonsLabel(){
+  const count=Object.keys(routeDrafts).length;
+  const label=count>0
+    ? `<i class="fa-solid fa-floppy-disk"></i> Lưu tất cả thay đổi (${count} đơn)`
+    : `<i class="fa-solid fa-floppy-disk"></i> Lưu tất cả thay đổi`;
+  const topBtn=el('saveAllRouteBtnTop');
+  const botBtn=el('saveAllRouteBtnBottom');
+  if(topBtn)topBtn.innerHTML=label;
+  if(botBtn)botBtn.innerHTML=label;
+}
+
 function renderAdminRouteTable(list=orders){
   const tbody=el('adminRouteTable');
   if(!tbody)return;
   tbody.innerHTML='';
   el('adminRouteEmpty').classList.toggle('hidden',list.length!==0);
   list.forEach(order=>{
-    const currentIdx=TRACKING_STATUSES.indexOf(order.trackingStatus||'');
+    const vals=getEffectiveRouteValues(order);
+    const currentIdx=TRACKING_STATUSES.indexOf(vals.trackingStatus||'');
     const createdStr=formatOrderTime(order);
     const checksHtml=TRACKING_STATUSES.map((step,idx)=>{
       const isChecked=currentIdx>=0&&idx<=currentIdx;
@@ -1523,36 +1543,42 @@ function renderAdminRouteTable(list=orders){
       </label>`;
     }).join('');
 
-    const selectOptions=['<option value="">-- Chưa cập nhật --</option>',...TRACKING_STATUSES.map(st=>`<option value="${escapeHTML(st)}" ${order.trackingStatus===st?'selected':''}>${escapeHTML(st)}</option>`)].join('');
+    const selectOptions=['<option value="">-- Chưa cập nhật --</option>',...TRACKING_STATUSES.map(st=>`<option value="${escapeHTML(st)}" ${vals.trackingStatus===st?'selected':''}>${escapeHTML(st)}</option>`)].join('');
 
     const fbHtml=order.fbLink
       ? `<div class="sub"><i class="fa-brands fa-facebook"></i> FB: ${renderLinkOrText(order.fbLink,'Link Facebook')}</div>`
       : `<div class="sub">FB: —</div>`;
-    const payHtml=`<div class="money-highlight"><i class="fa-solid fa-coins"></i> Đã CK: ${formatCurrency(order.transferredAmount||0)}</div>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}`;
+    const payHtml=`<div class="money-highlight"><i class="fa-solid fa-coins"></i> Đã CK: ${formatCurrency(vals.transferredAmount)}</div>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}`;
 
     const tr=document.createElement('tr');
+    tr.id='routeRow_'+order.id;
+    if(vals.isDirty)tr.classList.add('row-dirty');
     tr.innerHTML=`
-      <td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td>
+      <td>
+        <strong>${escapeHTML(order.code)}</strong>
+        <div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div>
+        <div><span id="dirtyBadge_${escapeHTML(order.id)}" class="dirty-badge ${vals.isDirty?'':'hidden'}">Chưa lưu</span></div>
+      </td>
       <td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.productName)}</div></td>
       <td>${fbHtml}${payHtml}</td>
       <td><div class="milestone-checks" id="checks_${escapeHTML(order.id)}">${checksHtml}</div></td>
       <td><select class="inline-input" id="routeSelect_${escapeHTML(order.id)}" onchange="onRouteSelectChange('${escapeJS(order.id)}',this.value)">${selectOptions}</select></td>
       <td>
         <span class="inline-field-label">MVĐ Trung</span>
-        <input class="inline-input" style="margin-bottom:5px" id="mvdCnInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumberCn||'')}" placeholder="Nhập MVĐ Trung...">
+        <input class="inline-input" style="margin-bottom:5px" id="mvdCnInput_${escapeHTML(order.id)}" value="${escapeHTML(vals.trackingNumberCn)}" oninput="updateRouteDraftField('${escapeJS(order.id)}','trackingNumberCn',this.value.trim())" placeholder="Nhập MVĐ Trung...">
         <span class="inline-field-label">MVĐ VN</span>
-        <input class="inline-input" id="mvdInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumber||'')}" placeholder="Nhập MVĐ VN...">
+        <input class="inline-input" id="mvdInput_${escapeHTML(order.id)}" value="${escapeHTML(vals.trackingNumber)}" oninput="updateRouteDraftField('${escapeJS(order.id)}','trackingNumber',this.value.trim())" placeholder="Nhập MVĐ VN...">
       </td>
       <td>
         <span class="inline-field-label">Kho</span>
-        <input class="inline-input" style="margin-bottom:5px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(order.warehouse||'')}" placeholder="Kho...">
+        <input class="inline-input" style="margin-bottom:5px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(vals.warehouse)}" oninput="updateRouteDraftField('${escapeJS(order.id)}','warehouse',this.value.trim())" placeholder="Kho...">
         <span class="inline-field-label">Đã CK (đ)</span>
-        <input class="inline-input" type="number" id="ckInput_${escapeHTML(order.id)}" value="${Number(order.transferredAmount)||0}" placeholder="Số tiền CK (đ)">
+        <input class="inline-input" type="number" id="ckInput_${escapeHTML(order.id)}" value="${Number(vals.transferredAmount)||0}" oninput="updateRouteDraftField('${escapeJS(order.id)}','transferredAmount',Number(this.value)||0)" placeholder="Số tiền CK (đ)">
       </td>
-      <td><button type="button" class="save-route-btn" id="saveRouteBtn_${escapeJS(order.id)}" onclick="saveOrderRouteAndMVD('${escapeJS(order.id)}')"><i class="fa-solid fa-check"></i> Lưu</button></td>
     `;
     tbody.appendChild(tr);
   });
+  updateSaveAllButtonsLabel();
 }
 
 function syncRouteCheckboxesVisual(orderId,activeIdx){
@@ -1574,47 +1600,66 @@ function onRouteCheckboxChange(orderId,stepIdx,isChecked){
   }else if(stepIdx>0){
     targetIdx=stepIdx-1;
   }
+  const nextVal=targetIdx>=0?TRACKING_STATUSES[targetIdx]:'';
   syncRouteCheckboxesVisual(orderId,targetIdx);
-  if(sel){
-    sel.value=targetIdx>=0?TRACKING_STATUSES[targetIdx]:'';
-  }
+  if(sel)sel.value=nextVal;
+  updateRouteDraftField(orderId,'trackingStatus',nextVal);
 }
 
 function onRouteSelectChange(orderId,val){
   const idx=TRACKING_STATUSES.indexOf(val);
   syncRouteCheckboxesVisual(orderId,idx);
+  updateRouteDraftField(orderId,'trackingStatus',val);
 }
 
-async function saveOrderRouteAndMVD(orderId){
-  const existing=orders.find(o=>o.id===orderId);
-  if(!existing)return;
-  const btn=el('saveRouteBtn_'+orderId);
-  if(btn){btn.disabled=true;btn.textContent='Đang lưu...'}
+async function saveAllOrdersRouteAndMVD(){
+  const topBtn=el('saveAllRouteBtnTop');
+  const botBtn=el('saveAllRouteBtnBottom');
+  const toSave=[];
+  orders.forEach(existing=>{
+    const vals=getEffectiveRouteValues(existing);
+    const changed=vals.isDirty
+      ||vals.trackingStatus!==(existing.trackingStatus||'')
+      ||vals.trackingNumberCn!==(existing.trackingNumberCn||'')
+      ||vals.trackingNumber!==(existing.trackingNumber||'')
+      ||vals.warehouse!==(existing.warehouse||'')
+      ||Number(vals.transferredAmount)!==(Number(existing.transferredAmount)||0);
+    if(changed){
+      toSave.push({
+        ...existing,
+        id:existing.id,
+        createdAt:Number(existing.createdAt)||Date.now(),
+        trackingStatus:vals.trackingStatus,
+        trackingNumberCn:vals.trackingNumberCn,
+        trackingNumber:vals.trackingNumber,
+        warehouse:vals.warehouse,
+        transferredAmount:Number(vals.transferredAmount)||0
+      });
+    }
+  });
+
+  if(toSave.length===0){
+    alert('Chưa có thay đổi nào mới để lưu.');
+    return;
+  }
+
+  [topBtn,botBtn].forEach(b=>{if(b){b.disabled=true;b.textContent='Đang lưu tất cả...'}});
   try{
-    const selVal=el('routeSelect_'+orderId)?.value||'';
-    const mvdCnVal=(el('mvdCnInput_'+orderId)?.value||'').trim();
-    const mvdVal=(el('mvdInput_'+orderId)?.value||'').trim();
-    const whVal=(el('whInput_'+orderId)?.value||'').trim();
-    const ckVal=Number(el('ckInput_'+orderId)?.value)||0;
-    const updated={
-      ...existing,
-      id:existing.id,
-      createdAt:Number(existing.createdAt)||Date.now(),
-      trackingStatus:selVal,
-      trackingNumberCn:mvdCnVal,
-      trackingNumber:mvdVal,
-      warehouse:whVal,
-      transferredAmount:ckVal
-    };
     await waitForFirebase();
-    await window.firebaseCloud.saveOrder(updated);
-    upsertLocalOrder(updated);
-    setSyncStatus('Đã cập nhật lộ trình & MVĐ Trung/VN cho đơn '+existing.code);
+    await window.firebaseCloud.saveOrdersBatch(toSave);
+    routeDrafts={};
+    orders=dedupeOrdersList([...orders,...toSave]);
+    localStorage.setItem('shop_orders',JSON.stringify(orders));
+    filterOrders();
+    updateDashboard();
+    setSyncStatus(`Đã lưu đồng loạt ${toSave.length} đơn hàng!`);
+    alert(`Đã lưu thành công ${toSave.length} đơn hàng!`);
   }catch(e){
     console.error(e);
-    alert('Không lưu được lộ trình/MVĐ. '+getFriendlyFirebaseError(e));
+    alert('Không lưu được thay đổi. '+getFriendlyFirebaseError(e));
   }finally{
-    if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-check"></i> Lưu'}
+    [topBtn,botBtn].forEach(b=>{if(b)b.disabled=false});
+    updateSaveAllButtonsLabel();
   }
 }
 
@@ -1635,6 +1680,7 @@ function openAdminModal(id=null){
   if(id){
     const order=orders.find(i=>i.id===id);
     if(!order)return;
+    const vals=getEffectiveRouteValues(order);
     el('editCreatedAt').value=order.createdAt||'';
     el('admCode').value=order.code||'';
     el('admStatus').value=order.status||'Mới tạo';
@@ -1642,14 +1688,14 @@ function openAdminModal(id=null){
     el('admPhone').value=order.customerPhone||'';
     el('admAddress').value=order.customerAddress||'';
     el('admProduct').value=order.productName||'';
-    el('admWarehouse').value=order.warehouse||'';
+    el('admWarehouse').value=vals.warehouse;
     el('admOrderNote').value=order.orderNote||'';
     el('admFbLink').value=order.fbLink||'';
     el('admPaymentType').value=(order.paymentType==='Đã CK full')?'Đã CK full':'Đã cọc';
-    el('admTransferredAmount').value=order.transferredAmount??0;
-    el('admTrackingStatus').value=order.trackingStatus||'';
-    el('admTrackingNumberCn').value=order.trackingNumberCn||'';
-    el('admTrackingNumber').value=order.trackingNumber||'';
+    el('admTransferredAmount').value=vals.transferredAmount;
+    el('admTrackingStatus').value=vals.trackingStatus;
+    el('admTrackingNumberCn').value=vals.trackingNumberCn;
+    el('admTrackingNumber').value=vals.trackingNumber;
     el('admCostYuan').value=order.costYuan??0;
     el('admWeight').value=order.weightKg??0;
     el('admSellPrice').value=order.sellPriceVnd??0;
@@ -1702,6 +1748,8 @@ async function saveAdminOrder(event){
   try{
     await waitForFirebase();
     const savedId=await window.firebaseCloud.saveOrder(data);
+    delete routeDrafts[savedId];
+    if(id)delete routeDrafts[id];
     upsertLocalOrder({...data,id:savedId});
     closeAdminModal();
   }catch(e){
@@ -1751,7 +1799,8 @@ function filterOrders(){
   const query=(el('searchInput')?.value||'').toLowerCase().trim();
   const status=el('statusFilter')?.value||'';
   const filtered=orders.filter(order=>{
-    const ok=[order.code,order.customerName,order.customerPhone,order.productName,order.orderNote,order.warehouse,order.trackingNumberCn,order.trackingNumber,order.trackingStatus,order.fbLink,order.paymentType,String(order.transferredAmount||''),formatOrderTime(order)].some(v=>String(v||'').toLowerCase().includes(query));
+    const vals=getEffectiveRouteValues(order);
+    const ok=[order.code,order.customerName,order.customerPhone,order.productName,order.orderNote,vals.warehouse,vals.trackingNumberCn,vals.trackingNumber,vals.trackingStatus,order.fbLink,order.paymentType,String(vals.transferredAmount||''),formatOrderTime(order)].some(v=>String(v||'').toLowerCase().includes(query));
     return ok&&(!status||order.status===status);
   });
   renderAdminOrders(filtered);
@@ -1920,7 +1969,7 @@ try{
   async function saveOrder(order){
     const codeUpper=String(order.code||'').trim().toUpperCase();
     let docId=String(order.id||'').trim();
-    if(codeUpper){
+    if(!docId&&codeUpper){
       const qExisting=query(collection(db,'orders'),where('code','==',codeUpper));
       const snapExisting=await getDocs(qExisting);
       if(!snapExisting.empty){
@@ -1934,6 +1983,18 @@ try{
     batch.set(doc(db,'public_tracking',docId),toPublicTrackingPayload(payload));
     await batch.commit();
     return docId;
+  }
+
+  async function saveOrdersBatch(orderList){
+    const batch=writeBatch(db);
+    for(const item of orderList){
+      const codeUpper=String(item.code||'').trim().toUpperCase();
+      let docId=String(item.id||'').trim()||newDocId();
+      const payload=normalizeOrder({...item,code:codeUpper,createdAt:Number(item.createdAt)||Date.now()},docId);
+      batch.set(doc(db,'orders',docId),payload);
+      batch.set(doc(db,'public_tracking',docId),toPublicTrackingPayload(payload));
+    }
+    await batch.commit();
   }
 
   async function removeOrder(id){
@@ -1998,6 +2059,7 @@ try{
     logoutAdmin,
     createOrder,
     saveOrder,
+    saveOrdersBatch,
     deleteOrder:removeOrder,
     saveSettings,
     saveAnnouncement,
@@ -2014,4 +2076,3 @@ try{
 </script>
 </body>
 </html>
-
