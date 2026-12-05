@@ -63,7 +63,7 @@ h1,h2,h3,p{margin-top:0}
   100%{transform:translate3d(0,104vh,0) rotate(360deg)}
 }
 
-/* Màn hình đầu trang pixel màu xanh (cố định, không kéo/không đóng) */
+/* Màn hình đầu trang pixel màu xanh + trang trí 4 hình random */
 #welcomeScreen{
   position:fixed;
   inset:0;
@@ -72,15 +72,40 @@ h1,h2,h3,p{margin-top:0}
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:18px 14px;
+  padding:22px 14px;
   overflow-y:auto;
 }
 .welcome-pixel-wrap{
-  width:min(640px, 95vw);
+  position:relative;
+  width:min(640px, 94vw);
   margin:auto;
   text-align:center;
+  padding:14px 0;
 }
+.welcome-deco-layer{
+  position:relative;
+  width:100%;
+}
+.welcome-sticker{
+  position:absolute;
+  width:68px;
+  height:68px;
+  object-fit:cover;
+  border:2px solid var(--pxBlueBorder);
+  outline:2px solid #ffffff;
+  outline-offset:-3px;
+  background:#ffffff;
+  z-index:4;
+  pointer-events:none;
+  transition:transform .2s ease;
+}
+.welcome-sticker.pos-tl{top:-26px;left:-14px}
+.welcome-sticker.pos-tr{top:-26px;right:-14px}
+.welcome-sticker.pos-bl{bottom:-24px;left:-14px}
+.welcome-sticker.pos-br{bottom:-24px;right:-14px}
 .welcome-pixel-box{
+  position:relative;
+  z-index:2;
   background:var(--pxBlueBg);
   border:3px solid var(--pxBlueBorder);
   outline:2px solid #ffffff;
@@ -120,13 +145,13 @@ h1,h2,h3,p{margin-top:0}
   display:inline-block;
 }
 .welcome-pixel-body{
-  padding:18px 20px;
+  padding:22px 22px;
   font-size:13.5px;
   line-height:1.7;
   color:var(--pxBlueInk);
   white-space:pre-line;
   word-break:break-word;
-  max-height:58vh;
+  max-height:56vh;
   overflow-y:auto;
   border-top:2px solid #ffffff;
 }
@@ -138,13 +163,15 @@ h1,h2,h3,p{margin-top:0}
   font-weight:700;
   color:#436d87;
   display:flex;
-  justify-content:flex-end;
+  justify-content:center;
   gap:8px;
 }
 .welcome-banner-actions{
-  margin-top:18px;
+  margin-top:26px;
   display:flex;
   justify-content:center;
+  position:relative;
+  z-index:5;
 }
 .btn-img-confirm{
   background:transparent!important;
@@ -317,8 +344,9 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 }
 .milestone-pill input[type="checkbox"]{width:auto;margin:0;padding:0;accent-color:#8a7a3a;cursor:pointer}
 .milestone-pill.checked{background:#e3ebdf;border-color:#9bb89a;color:#3d5c3d;font-weight:600}
-.inline-input{padding:5px 7px!important;font-size:11.5px!important;min-width:105px}
-.save-route-btn{padding:5px 9px!important;font-size:11px!important;background:#e3ebdf!important;border-color:#a8c2a6!important;white-space:nowrap}
+.inline-input{padding:5px 7px!important;font-size:11.5px!important;min-width:112px}
+.inline-field-label{display:block;font-size:9.5px;font-weight:700;color:#827a82;margin-bottom:2px;text-transform:uppercase}
+.save-route-btn{padding:6px 10px!important;font-size:11px!important;background:#e3ebdf!important;border-color:#a8c2a6!important;white-space:nowrap}
 
 .form-card{max-width:700px;margin:26px auto;background:var(--paper);border:2px solid #dec4cb;padding:24px}
 .form-card.track-card{border-color:var(--yellowLine)}
@@ -370,6 +398,11 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 .order-chip{font-size:12px!important;padding:6px 10px!important;background:#faf7e8!important;border:1px solid var(--yellowLine)!important;color:#8a7a3a!important}
 @media(max-width:860px){.role-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
+  .welcome-sticker{width:52px;height:52px}
+  .welcome-sticker.pos-tl{top:-20px;left:-6px}
+  .welcome-sticker.pos-tr{top:-20px;right:-6px}
+  .welcome-sticker.pos-bl{bottom:-20px;left:-6px}
+  .welcome-sticker.pos-br{bottom:-20px;right:-6px}
   .home-shell{margin:10px auto;padding:18px}
   .role-card{min-height:220px;padding:18px}
   .role-card img{width:84px;height:84px}
@@ -388,20 +421,26 @@ td .created-time{font-size:10px;color:#6c5b6e;background:#f7f1f4;border:1px soli
 
 <div id="welcomeScreen">
   <div class="welcome-pixel-wrap">
-    <div class="welcome-pixel-box" aria-label="Lưu ý đầu trang">
-      <div class="welcome-pixel-bar">
-        <div class="welcome-pixel-title">
-          <i class="fa-solid fa-floppy-disk"></i>
-          <span id="welcomeBoxTitle">LƯU Ý NÊN ĐỌC • TABILU.SYS</span>
+    <div class="welcome-deco-layer">
+      <img id="welcomeSticker0" class="welcome-sticker pos-tl" alt="Trang trí 1">
+      <img id="welcomeSticker1" class="welcome-sticker pos-tr" alt="Trang trí 2">
+      <img id="welcomeSticker2" class="welcome-sticker pos-bl" alt="Trang trí 3">
+      <img id="welcomeSticker3" class="welcome-sticker pos-br" alt="Trang trí 4">
+      <div class="welcome-pixel-box" aria-label="Lưu ý đầu trang">
+        <div class="welcome-pixel-bar">
+          <div class="welcome-pixel-title">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span id="welcomeBoxTitle">LƯU Ý NÊN ĐỌC • TABILU.SYS</span>
+          </div>
+          <div class="welcome-pixel-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
         </div>
-        <div class="welcome-pixel-dots" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-      <div id="welcomeBoxContent" class="welcome-pixel-body">Vui lòng đọc kỹ lưu ý đặt hàng &amp; quy định của shop trước khi bắt đầu.
+        <div id="welcomeBoxContent" class="welcome-pixel-body">Vui lòng đọc kỹ lưu ý đặt hàng &amp; quy định của shop trước khi bắt đầu.
 Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.</div>
-      <div class="welcome-pixel-strip">
-        <span>ĐỌC TRƯỚC KHI MUA</span>
+        <div class="welcome-pixel-strip">
+          <span>ĐỌC TRƯỚC KHI MUA</span>
+        </div>
       </div>
     </div>
     <div class="welcome-banner-actions">
@@ -475,7 +514,7 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
   </header>
   <main class="content">
     <div class="form-card">
-      <div class="form-title"><h2>Phiếu gửi thông tin order</h2><p>Điền địa chỉ và chi tiết mặt hàng để shop hỗ trợ nha!</p></div>
+      <div class="form-title"><h2>Phiếu gửi thông tin order</h2><p>điền thông tin chính xác để sốp hô trợ nhen</p></div>
       <form id="customerOrderForm" onsubmit="submitCustomerOrder(event)">
         <div class="form-grid">
           <div class="field"><label for="cusName">Họ và tên nhận hàng *</label><input id="cusName" required maxlength="100" placeholder="Nhập tên người nhận..."></div>
@@ -485,8 +524,8 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
           <div class="field"><label for="cusQty">Số lượng</label><input type="number" id="cusQty" value="1" min="1"></div>
           <div class="field"><label for="cusDeliveryNote">Khung giờ giao / ghi chú địa điểm</label><input id="cusDeliveryNote" placeholder="Ví dụ: Giao giờ hành chính..."></div>
           <div class="field"><label for="cusFbLink">Link Facebook</label><input id="cusFbLink" type="url" placeholder="https://facebook.com/..."></div>
-          <div class="field"><label for="cusPaymentType">Tình trạng thanh toán</label><select id="cusPaymentType"><option value="">-- Chọn --</option><option value="Đã cọc">Đã cọc</option><option value="Đã CK full">Đã chuyển khoản full</option><option value="Chưa thanh toán">Chưa thanh toán</option></select></div>
-          <div class="field field-full"><label for="cusBillCk">Link / ghi chú Bill CK</label><input id="cusBillCk" placeholder="Link ảnh bill hoặc ghi chú chuyển khoản..."></div>
+          <div class="field"><label for="cusPaymentType">Tình trạng thanh toán</label><select id="cusPaymentType"><option value="Đã cọc">Đã cọc</option><option value="Đã CK full">Đã chuyển khoản full</option></select></div>
+          <div class="field field-full"><label for="cusTransferredAmount">Số tiền đã chuyển khoản (VNĐ)</label><input type="number" id="cusTransferredAmount" min="0" step="1000" placeholder="Nhập số tiền bạn đã chuyển khoản (ví dụ: 250000)..."></div>
         </div>
         <button id="customerSubmitButton" type="submit" class="submit-order"><i class="fa-solid fa-paper-plane"></i> Gửi đơn hàng ngay</button>
       </form>
@@ -531,8 +570,9 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
         </div>
         <div id="panelShipping" class="track-result hidden">
           <div class="track-info-row"><span class="track-label">Mã hàng</span><span class="track-value" id="trackShipCode">—</span></div>
-          <div class="track-info-row"><span class="track-label">Mã vận đơn (MVD)</span><span class="track-value" id="trackMVD" style="font-size:16px;color:#8a7a3a">—</span></div>
-          <p style="font-size:12px;color:#827a82;margin-top:14px;text-align:center">Dùng mã vận đơn để tra cứu trên đơn vị vận chuyển tương ứng.</p>
+          <div class="track-info-row"><span class="track-label">Mã vận đơn Trung (MVĐ Trung)</span><span class="track-value" id="trackMvdCn" style="font-size:15px;color:#536a78">—</span></div>
+          <div class="track-info-row"><span class="track-label">Mã vận đơn Việt Nam (MVĐ VN)</span><span class="track-value" id="trackMvdVn" style="font-size:15px;color:#8a7a3a">—</span></div>
+          <p style="font-size:12px;color:#827a82;margin-top:14px;text-align:center">Dùng mã vận đơn Trung / Việt Nam tương ứng để tra cứu hành trình vận chuyển.</p>
         </div>
       </div>
     </div>
@@ -561,12 +601,12 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
         <i class="fa-solid fa-table-list"></i> Phần 1: Thống kê & đơn hàng
       </button>
       <button type="button" id="adminTabRoute" class="admin-tab-btn route-tab" onclick="switchAdminSection('route')">
-        <i class="fa-solid fa-route"></i> Phần 2: Tick lộ trình & cập nhật MVD cho khách
+        <i class="fa-solid fa-route"></i> Phần 2: Tick lộ trình & cập nhật MVĐ Trung / VN
       </button>
     </div>
 
     <div class="toolbar">
-      <div class="toolbar-left"><input id="searchInput" type="search" oninput="filterOrders()" placeholder="Tìm mã đơn, tên, SĐT, sản phẩm, kho, MVD, FB, Bill..."></div>
+      <div class="toolbar-left"><input id="searchInput" type="search" oninput="filterOrders()" placeholder="Tìm mã đơn, tên, SĐT, sản phẩm, kho, MVĐ Trung/VN, FB..."></div>
       <div class="toolbar-right">
         <select id="statusFilter" onchange="filterOrders()" style="width:auto;min-width:155px">
           <option value="">Tất cả trạng thái</option>
@@ -596,9 +636,9 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
         <div class="table-scroll">
           <table>
             <thead><tr>
-              <th>Mã đơn / thời gian điền</th><th>Khách hàng</th><th>Sản phẩm & địa chỉ</th><th>Thanh toán / FB / Bill</th>
+              <th>Mã đơn / thời gian điền</th><th>Khách hàng</th><th>Sản phẩm & địa chỉ</th><th>Thanh toán / FB / Đã CK</th>
               <th class="number">Tiền gốc (¥ / đ)</th><th class="number">Cân & phí TV</th><th class="number">Bán & lợi nhuận</th>
-              <th>Kho / Lộ trình</th><th>MVD</th><th>Trạng thái</th><th>Hành động</th>
+              <th>Kho / Lộ trình</th><th>MVĐ Trung / VN</th><th>Trạng thái</th><th>Hành động</th>
             </tr></thead>
             <tbody id="adminOrderTable"></tbody>
           </table>
@@ -609,8 +649,8 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
 
     <div id="adminRouteSection" class="hidden">
       <div class="section-block-head route-head">
-        <h2>Phần 2 • Tick lộ trình & cập nhật mã vận đơn (MVD)</h2>
-        <span>Xem nhanh Link FB, Link bill CK & số tiền khách điền, tick mốc lộ trình hoặc nhập MVD rồi bấm "Lưu"</span>
+        <h2>Phần 2 • Tick lộ trình & cập nhật MVĐ Trung / MVĐ VN</h2>
+        <span>Chỉ Quản trị mới chỉnh sửa được MVĐ Trung & MVĐ VN — lưu xong khách sẽ thấy ở mục Mã vận đơn</span>
       </div>
       <div class="table-panel" style="border-color:var(--yellowLine)">
         <div class="table-scroll">
@@ -618,10 +658,10 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
             <thead><tr>
               <th>Mã đơn / thời gian điền</th>
               <th>Khách & sản phẩm</th>
-              <th>Link FB / Bill CK / Tiền khách</th>
+              <th>Link FB / Tiền đã CK</th>
               <th>Tick mốc lộ trình về kho</th>
               <th>Mốc hiện tại</th>
-              <th>Mã vận đơn (MVD)</th>
+              <th>MVĐ Trung & MVĐ VN</th>
               <th>Kho / Đã CK</th>
               <th>Cập nhật</th>
             </tr></thead>
@@ -749,11 +789,11 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
         <div class="field"><label for="admWarehouse">Kho</label><input id="admWarehouse" placeholder="Kho Hà Nội / Kho TQ"></div>
         <div class="field"><label for="admOrderNote">Ghi chú đơn hàng</label><input id="admOrderNote"></div>
         <div class="field"><label for="admFbLink">Link Facebook</label><input id="admFbLink" placeholder="https://facebook.com/..."></div>
-        <div class="field"><label for="admPaymentType">Tình trạng thanh toán</label><select id="admPaymentType"><option value="">-- Chọn --</option><option value="Đã cọc">Đã cọc</option><option value="Đã CK full">Đã chuyển khoản full</option><option value="Chưa thanh toán">Chưa thanh toán</option></select></div>
-        <div class="field field-full"><label for="admBillCk">Link / ghi chú Bill CK</label><input id="admBillCk" placeholder="Link ảnh bill hoặc ghi chú..."></div>
+        <div class="field"><label for="admPaymentType">Tình trạng thanh toán</label><select id="admPaymentType"><option value="Đã cọc">Đã cọc</option><option value="Đã CK full">Đã chuyển khoản full</option></select></div>
         <div class="field"><label for="admTransferredAmount">Số tiền đã CK (VNĐ)</label><input type="number" id="admTransferredAmount" value="0"></div>
         <div class="field"><label for="admTrackingStatus">Lộ trình về kho</label><select id="admTrackingStatus"><option value="">-- Chưa cập nhật --</option><option>Đang vận chuyển tới kho Trung</option><option>Đã tới kho Trung</option><option>Đang chuyển tới kho Việt Nam</option><option>Tới kho VN</option><option>Đang vận chuyển tới nhà seller</option><option>Đang cbi phát hàng</option></select></div>
-        <div class="field field-full"><label for="admTrackingNumber">Mã vận đơn (MVD)</label><input id="admTrackingNumber" placeholder="Nhập mã vận đơn..."></div>
+        <div class="field"><label for="admTrackingNumberCn">Mã vận đơn Trung (MVĐ Trung)</label><input id="admTrackingNumberCn" placeholder="Nhập mã vận đơn nội địa TQ..."></div>
+        <div class="field"><label for="admTrackingNumber">Mã vận đơn Việt Nam (MVĐ VN)</label><input id="admTrackingNumber" placeholder="Nhập mã vận đơn Việt Nam..."></div>
         <div class="field"><label for="admCostYuan">Giá gốc (¥)</label><input type="number" step="0.01" id="admCostYuan" required oninput="calcPreview()"></div>
         <div class="field"><label for="admWeight">Cân nặng (kg)</label><input type="number" step="0.01" id="admWeight" required oninput="calcPreview()"></div>
         <div class="field"><label for="admSellPrice">Giá bán (VNĐ)</label><input type="number" id="admSellPrice" required oninput="calcPreview()"></div>
@@ -778,6 +818,12 @@ Bạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông b
 window.firebaseCloudReady=new Promise(r=>{window.resolveFirebaseCloud=r});
 const DEFAULT_WELCOME_TITLE='LƯU Ý NÊN ĐỌC • TABILU.SYS';
 const DEFAULT_WELCOME_CONTENT='Vui lòng đọc kỹ lưu ý đặt hàng & quy định của shop trước khi bắt đầu.\nBạn có thể chỉnh sửa nội dung này trực tiếp trong mục Thông báo ở trang Quản trị.';
+const WELCOME_DECO_IMAGES=[
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgC7lyNfRYeQfHA0eX0k6PQapgEs-aZXqsKNNT03aBOYhzYX9V9KaIRRn-r-1-u0150G_hYC8R3Ui-v0Wkzbt74tc5eJLjBEk1Yi1r5t_xIKddNrG9Xgj3GO1E7iLpygezXSbrNO9MwV-Pdp-efQFR42EVy7ONtyWbg39vGpye7PinWNMi99I9OR7w9A8sV/s320/15da974874ee19c1a70965ea60ca9cbc.jpg',
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiMIeTOU7SBy1MGIWH862UkloOeMrbZKibSoSuT7M-HnVBstNupn_CnudYbSdOXo3ZPFAoBMo_yVgIgiqYtPuwdCxolgA14NVM4kklCVx8riA46qVWQemu_X5MmSvf0a6SPqgnTfD6aVBOSeTKBDRj3NBZwQ9rMKgFMh8U4VOTlXdcQQ2QllR-Zjl3GBj_I/s320/c84277a94c77ab0ff53f44b321f9c1b4.png',
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMo8MblbapLj_kU9ctFCbypOx611S0QPDQYjhIyW-mcreu3qONEnEnVnVzDWUjYl1FZesGUVgWrOd3jeQ4aldxaE1t5EK4QogDjC6c4PT8cYq0gYCuQ2RAP1Y2bp80Mc2V0vMTkyXBo7_UfwObNXypGXHk9zklCtX1pCjQMsZdgNIQxnp7aX4Yyd9lnvaS/s320/fd9aeabf468f0684f81feb4afee20c58.png',
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEggVYpwJlG7auUWKlsWdO2b4eLksPNj52FVgWOu7UMBEIJH5MUBO45Mdu4fJ_GuB-FsNZ3sXN7z4EdjmXgtEX7tJ83IhfhbbII2MK5abD_QclSZnREM7aBh1UNcgxzqtuQwYr7Y_wJlau-c5QOVqLtmYjPuxhUvJajr9s_7jFV9dOrrg-io9iv-VoVNNW7n/s320/d233b1b51502ecf2a5849099bc819e71.png'
+];
 let settings=JSON.parse(localStorage.getItem('shop_settings')||'null')||{rate:3500,shippingRate:25000};
 let announcement=JSON.parse(localStorage.getItem('shop_announcement')||'null')||{
   enabled:false,
@@ -889,11 +935,33 @@ function removeLocalOrder(id){
   }
 })();
 
+function randomizeWelcomeStickers(){
+  const imgs=[...WELCOME_DECO_IMAGES];
+  for(let i=imgs.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [imgs[i],imgs[j]]=[imgs[j],imgs[i]];
+  }
+  const slotClasses=['pos-tl','pos-tr','pos-bl','pos-br'];
+  for(let i=slotClasses.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [slotClasses[i],slotClasses[j]]=[slotClasses[j],slotClasses[i]];
+  }
+  imgs.forEach((src,idx)=>{
+    const imgEl=el('welcomeSticker'+idx);
+    if(!imgEl)return;
+    imgEl.src=src;
+    imgEl.className='welcome-sticker '+slotClasses[idx];
+    const deg=(Math.random()*20-10).toFixed(1);
+    imgEl.style.transform=`rotate(${deg}deg)`;
+  });
+}
+
 function renderWelcomeNote(){
   const titleEl=el('welcomeBoxTitle');
   const bodyEl=el('welcomeBoxContent');
   if(titleEl)titleEl.textContent=announcement.welcomeTitle||DEFAULT_WELCOME_TITLE;
   if(bodyEl)bodyEl.textContent=announcement.welcomeContent||DEFAULT_WELCOME_CONTENT;
+  randomizeWelcomeStickers();
 }
 
 function closeWelcome(){
@@ -1299,6 +1367,7 @@ async function submitCustomerOrder(event){
     const product=el('cusProduct').value.trim();
     const code='ORD-'+Date.now().toString().slice(-8)+Math.floor(10+Math.random()*90);
     const nameTitle=toTitleCase(el('cusName').value);
+    const transferredVal=Number(el('cusTransferredAmount').value)||0;
     const order={
       id:'',
       createdAt:Date.now(),
@@ -1310,10 +1379,11 @@ async function submitCustomerOrder(event){
       warehouse:'',
       orderNote:el('cusDeliveryNote').value.trim(),
       fbLink:el('cusFbLink').value.trim(),
-      billCk:el('cusBillCk').value.trim(),
+      billCk:'',
       paymentType:el('cusPaymentType').value,
-      transferredAmount:0,
+      transferredAmount:transferredVal,
       trackingStatus:'',
+      trackingNumberCn:'',
       trackingNumber:'',
       costYuan:0,
       weightKg:0.5,
@@ -1374,7 +1444,8 @@ function renderTrackResult(order){
   const amount=Number(order.transferredAmount)||0;
   el('trackAmount').textContent=amount>0?formatCurrency(amount):'Chưa cập nhật';
   el('trackCurrentStatus').textContent=order.trackingStatus||order.status||'Chưa cập nhật lộ trình';
-  el('trackMVD').textContent=order.trackingNumber||'Chưa có mã vận đơn';
+  el('trackMvdCn').textContent=order.trackingNumberCn||'Chưa có mã vận đơn Trung';
+  el('trackMvdVn').textContent=order.trackingNumber||'Chưa có mã vận đơn VN';
   const stepsEl=el('statusSteps');
   stepsEl.innerHTML='';
   const currentIdx=TRACKING_STATUSES.indexOf(order.trackingStatus||'');
@@ -1434,7 +1505,7 @@ function renderAdminOrders(list=orders){
     const yuanVnd=(Number(order.costYuan)||0)*settings.rate,ship=(Number(order.weightKg)||0)*settings.shippingRate,profit=getProfit(order);
     const createdStr=formatOrderTime(order);
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td><td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.customerPhone||'Chưa có SĐT')}</div></td><td>${escapeHTML(order.productName)}<div class="sub">${escapeHTML(order.customerAddress||'')}</div>${order.orderNote?`<div class="sub">Note: ${escapeHTML(order.orderNote)}</div>`:''}</td><td>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}${order.fbLink?`<div class="sub">FB: ${renderLinkOrText(order.fbLink,'Mở Facebook')}</div>`:''}${order.billCk?`<div class="sub">Bill: ${renderLinkOrText(order.billCk,'Xem Bill CK')}</div>`:''}<div class="money-highlight">Tiền CK: ${formatCurrency(order.transferredAmount||0)}</div></td><td class="number">${Number(order.costYuan)||0} ¥<div class="sub">~ ${formatCurrency(yuanVnd)}</div></td><td class="number">${Number(order.weightKg)||0} kg<div class="sub">Cước: ${formatCurrency(ship)}</div></td><td class="number"><strong>${formatCurrency(order.sellPriceVnd)}</strong><div class="sub">Lãi: ${formatCurrency(profit)}</div></td><td>${escapeHTML(order.warehouse||'—')}${order.trackingStatus?`<div class="sub">${escapeHTML(order.trackingStatus)}</div>`:''}</td><td>${escapeHTML(order.trackingNumber||'—')}</td><td><span class="status ${statusClass(order.status)}">${escapeHTML(order.status||'Mới tạo')}</span></td><td><div class="actions"><button type="button" title="Sửa" onclick="openAdminModal('${escapeJS(order.id)}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="delete" title="Xóa" onclick="deleteOrder('${escapeJS(order.id)}')"><i class="fa-solid fa-trash"></i></button></div></td>`;
+    tr.innerHTML=`<td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td><td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.customerPhone||'Chưa có SĐT')}</div></td><td>${escapeHTML(order.productName)}<div class="sub">${escapeHTML(order.customerAddress||'')}</div>${order.orderNote?`<div class="sub">Note: ${escapeHTML(order.orderNote)}</div>`:''}</td><td>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}${order.fbLink?`<div class="sub">FB: ${renderLinkOrText(order.fbLink,'Mở Facebook')}</div>`:''}<div class="money-highlight">Đã CK: ${formatCurrency(order.transferredAmount||0)}</div></td><td class="number">${Number(order.costYuan)||0} ¥<div class="sub">~ ${formatCurrency(yuanVnd)}</div></td><td class="number">${Number(order.weightKg)||0} kg<div class="sub">Cước: ${formatCurrency(ship)}</div></td><td class="number"><strong>${formatCurrency(order.sellPriceVnd)}</strong><div class="sub">Lãi: ${formatCurrency(profit)}</div></td><td>${escapeHTML(order.warehouse||'—')}${order.trackingStatus?`<div class="sub">${escapeHTML(order.trackingStatus)}</div>`:''}</td><td><div class="sub"><strong>TQ:</strong> ${escapeHTML(order.trackingNumberCn||'—')}</div><div class="sub"><strong>VN:</strong> ${escapeHTML(order.trackingNumber||'—')}</div></td><td><span class="status ${statusClass(order.status)}">${escapeHTML(order.status||'Mới tạo')}</span></td><td><div class="actions"><button type="button" title="Sửa" onclick="openAdminModal('${escapeJS(order.id)}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="delete" title="Xóa" onclick="deleteOrder('${escapeJS(order.id)}')"><i class="fa-solid fa-trash"></i></button></div></td>`;
     tbody.appendChild(tr);
   });
   renderAdminRouteTable(list);
@@ -1461,21 +1532,25 @@ function renderAdminRouteTable(list=orders){
     const fbHtml=order.fbLink
       ? `<div class="sub"><i class="fa-brands fa-facebook"></i> FB: ${renderLinkOrText(order.fbLink,'Link Facebook')}</div>`
       : `<div class="sub">FB: —</div>`;
-    const billHtml=order.billCk
-      ? `<div class="sub"><i class="fa-solid fa-receipt"></i> Bill CK: ${renderLinkOrText(order.billCk,'Link Bill CK')}</div>`
-      : `<div class="sub">Bill CK: —</div>`;
-    const payHtml=`<div class="money-highlight"><i class="fa-solid fa-coins"></i> Tiền khách điền: ${formatCurrency(order.transferredAmount||0)}</div>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}`;
+    const payHtml=`<div class="money-highlight"><i class="fa-solid fa-coins"></i> Đã CK: ${formatCurrency(order.transferredAmount||0)}</div>${order.paymentType?`<div class="pay-badge">${escapeHTML(order.paymentType)}</div>`:''}`;
 
     const tr=document.createElement('tr');
     tr.innerHTML=`
       <td><strong>${escapeHTML(order.code)}</strong><div class="created-time"><i class="fa-regular fa-clock"></i> ${escapeHTML(createdStr)}</div></td>
       <td><strong>${escapeHTML(order.customerName)}</strong><div class="sub">${escapeHTML(order.productName)}</div></td>
-      <td>${fbHtml}${billHtml}${payHtml}</td>
+      <td>${fbHtml}${payHtml}</td>
       <td><div class="milestone-checks" id="checks_${escapeHTML(order.id)}">${checksHtml}</div></td>
       <td><select class="inline-input" id="routeSelect_${escapeHTML(order.id)}" onchange="onRouteSelectChange('${escapeJS(order.id)}',this.value)">${selectOptions}</select></td>
-      <td><input class="inline-input" id="mvdInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumber||'')}" placeholder="Nhập mã vận đơn..."></td>
       <td>
-        <input class="inline-input" style="margin-bottom:4px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(order.warehouse||'')}" placeholder="Kho...">
+        <span class="inline-field-label">MVĐ Trung</span>
+        <input class="inline-input" style="margin-bottom:5px" id="mvdCnInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumberCn||'')}" placeholder="Nhập MVĐ Trung...">
+        <span class="inline-field-label">MVĐ VN</span>
+        <input class="inline-input" id="mvdInput_${escapeHTML(order.id)}" value="${escapeHTML(order.trackingNumber||'')}" placeholder="Nhập MVĐ VN...">
+      </td>
+      <td>
+        <span class="inline-field-label">Kho</span>
+        <input class="inline-input" style="margin-bottom:5px" id="whInput_${escapeHTML(order.id)}" value="${escapeHTML(order.warehouse||'')}" placeholder="Kho...">
+        <span class="inline-field-label">Đã CK (đ)</span>
         <input class="inline-input" type="number" id="ckInput_${escapeHTML(order.id)}" value="${Number(order.transferredAmount)||0}" placeholder="Số tiền CK (đ)">
       </td>
       <td><button type="button" class="save-route-btn" id="saveRouteBtn_${escapeJS(order.id)}" onclick="saveOrderRouteAndMVD('${escapeJS(order.id)}')"><i class="fa-solid fa-check"></i> Lưu</button></td>
@@ -1521,6 +1596,7 @@ async function saveOrderRouteAndMVD(orderId){
   if(btn){btn.disabled=true;btn.textContent='Đang lưu...'}
   try{
     const selVal=el('routeSelect_'+orderId)?.value||'';
+    const mvdCnVal=(el('mvdCnInput_'+orderId)?.value||'').trim();
     const mvdVal=(el('mvdInput_'+orderId)?.value||'').trim();
     const whVal=(el('whInput_'+orderId)?.value||'').trim();
     const ckVal=Number(el('ckInput_'+orderId)?.value)||0;
@@ -1529,6 +1605,7 @@ async function saveOrderRouteAndMVD(orderId){
       id:existing.id,
       createdAt:Number(existing.createdAt)||Date.now(),
       trackingStatus:selVal,
+      trackingNumberCn:mvdCnVal,
       trackingNumber:mvdVal,
       warehouse:whVal,
       transferredAmount:ckVal
@@ -1536,10 +1613,10 @@ async function saveOrderRouteAndMVD(orderId){
     await waitForFirebase();
     await window.firebaseCloud.saveOrder(updated);
     upsertLocalOrder(updated);
-    setSyncStatus('Đã cập nhật lộ trình & MVD cho đơn '+existing.code);
+    setSyncStatus('Đã cập nhật lộ trình & MVĐ Trung/VN cho đơn '+existing.code);
   }catch(e){
     console.error(e);
-    alert('Không lưu được lộ trình/MVD. '+getFriendlyFirebaseError(e));
+    alert('Không lưu được lộ trình/MVĐ. '+getFriendlyFirebaseError(e));
   }finally{
     if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-check"></i> Lưu'}
   }
@@ -1572,10 +1649,10 @@ function openAdminModal(id=null){
     el('admWarehouse').value=order.warehouse||'';
     el('admOrderNote').value=order.orderNote||'';
     el('admFbLink').value=order.fbLink||'';
-    el('admPaymentType').value=order.paymentType||'';
-    el('admBillCk').value=order.billCk||'';
+    el('admPaymentType').value=(order.paymentType==='Đã CK full')?'Đã CK full':'Đã cọc';
     el('admTransferredAmount').value=order.transferredAmount??0;
     el('admTrackingStatus').value=order.trackingStatus||'';
+    el('admTrackingNumberCn').value=order.trackingNumberCn||'';
     el('admTrackingNumber').value=order.trackingNumber||'';
     el('admCostYuan').value=order.costYuan??0;
     el('admWeight').value=order.weightKg??0;
@@ -1584,6 +1661,7 @@ function openAdminModal(id=null){
   }else{
     el('admCode').value='ORD-'+Date.now().toString().slice(-8)+Math.floor(10+Math.random()*90);
     el('admStatus').value='Mới tạo';
+    el('admPaymentType').value='Đã cọc';
   }
   calcPreview();
   showModal('adminModal');
@@ -1615,9 +1693,10 @@ async function saveAdminOrder(event){
     orderNote:el('admOrderNote').value.trim(),
     fbLink:el('admFbLink').value.trim(),
     paymentType:el('admPaymentType').value,
-    billCk:el('admBillCk').value.trim(),
+    billCk:(oldOrder&&oldOrder.billCk)||'',
     transferredAmount:Number(el('admTransferredAmount').value)||0,
     trackingStatus:el('admTrackingStatus').value,
+    trackingNumberCn:el('admTrackingNumberCn').value.trim(),
     trackingNumber:el('admTrackingNumber').value.trim(),
     costYuan:Number(el('admCostYuan').value)||0,
     weightKg:Number(el('admWeight').value)||0,
@@ -1676,7 +1755,7 @@ function filterOrders(){
   const query=(el('searchInput')?.value||'').toLowerCase().trim();
   const status=el('statusFilter')?.value||'';
   const filtered=orders.filter(order=>{
-    const ok=[order.code,order.customerName,order.customerPhone,order.productName,order.orderNote,order.warehouse,order.trackingNumber,order.trackingStatus,order.fbLink,order.billCk,order.paymentType,String(order.transferredAmount||''),formatOrderTime(order)].some(v=>String(v||'').toLowerCase().includes(query));
+    const ok=[order.code,order.customerName,order.customerPhone,order.productName,order.orderNote,order.warehouse,order.trackingNumberCn,order.trackingNumber,order.trackingStatus,order.fbLink,order.paymentType,String(order.transferredAmount||''),formatOrderTime(order)].some(v=>String(v||'').toLowerCase().includes(query));
     return ok&&(!status||order.status===status);
   });
   renderAdminOrders(filtered);
@@ -1695,12 +1774,12 @@ function exportJSON(){
 }
 
 function exportCSV(){
-  const headers=['Mã đơn','Thời gian điền','Trạng thái','Tên khách','SĐT','Địa chỉ','Sản phẩm','Kho','Ghi chú','Facebook','Thanh toán','Bill CK','Đã CK (VNĐ)','Lộ trình kho','Mã vận đơn','Giá gốc (¥)','Cân nặng (kg)','Giá bán (VNĐ)','Phụ phí (VNĐ)','Lợi nhuận (VNĐ)'];
+  const headers=['Mã đơn','Thời gian điền','Trạng thái','Tên khách','SĐT','Địa chỉ','Sản phẩm','Kho','Ghi chú','Facebook','Thanh toán','Đã CK (VNĐ)','Lộ trình kho','MVĐ Trung','MVĐ VN','Giá gốc (¥)','Cân nặng (kg)','Giá bán (VNĐ)','Phụ phí (VNĐ)','Lợi nhuận (VNĐ)'];
   const escCsv=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const rows=orders.map(o=>[
     o.code,formatOrderTime(o),o.status,o.customerName,o.customerPhone,o.customerAddress,o.productName,
-    o.warehouse,o.orderNote,o.fbLink,o.paymentType,o.billCk,o.transferredAmount,
-    o.trackingStatus,o.trackingNumber,o.costYuan,o.weightKg,o.sellPriceVnd,o.extraFee,getProfit(o)
+    o.warehouse,o.orderNote,o.fbLink,o.paymentType,o.transferredAmount,
+    o.trackingStatus,o.trackingNumberCn,o.trackingNumber,o.costYuan,o.weightKg,o.sellPriceVnd,o.extraFee,getProfit(o)
   ].map(escCsv).join(','));
   const csvContent='\uFEFF'+[headers.map(escCsv).join(','),...rows].join('\r\n');
   const blob=new Blob([csvContent],{type:'text/csv;charset=utf-8;'});
@@ -1754,6 +1833,7 @@ try{
       paymentType:String(raw.paymentType||''),
       transferredAmount:Number(raw.transferredAmount)||0,
       trackingStatus:String(raw.trackingStatus||''),
+      trackingNumberCn:String(raw.trackingNumberCn||'').trim(),
       trackingNumber:String(raw.trackingNumber||'').trim(),
       costYuan:Number(raw.costYuan)||0,
       weightKg:Number(raw.weightKg)||0,
@@ -1773,6 +1853,7 @@ try{
       productName:order.productName,
       transferredAmount:Number(order.transferredAmount)||0,
       trackingStatus:String(order.trackingStatus||''),
+      trackingNumberCn:String(order.trackingNumberCn||'').trim(),
       trackingNumber:String(order.trackingNumber||'').trim(),
       status:String(order.status||'Mới tạo')
     };
@@ -1937,3 +2018,4 @@ try{
 </script>
 </body>
 </html>
+
